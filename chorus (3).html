@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chorus</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&family=Golos+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1b1030;--panel:#27193f;--line:#3b2a58;--text:#f5efff;--dim:#a999c4;--hot:#ffb457;--cool:#6fe3d2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:15px "Golos Text",sans-serif;padding:env(safe-area-inset-top) 0 190px}
+.wrap{max-width:720px;margin:auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font:600 26px Unbounded,sans-serif}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+:focus-visible{outline:2px solid var(--cool);outline-offset:2px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{background:var(--hot);color:var(--bg);font-weight:600;border-radius:24px;padding:10px 16px}
+.ghost{border:1px solid var(--line);border-radius:24px;padding:9px 14px}
+input[type=url],input[type=text],input[type=search],input[type=email],input[type=password]{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.tabs{display:flex;gap:8px;margin:14px 0}
+.tabs button{border-radius:20px;padding:7px 14px;background:var(--panel)}
+.tabs button.on{background:var(--text);color:var(--bg)}
+.track{display:flex;align-items:center;gap:12px;padding:8px 0}
+.track .main{flex:1;min-width:0;text-align:left;justify-content:flex-start;gap:12px}
+.cover{width:48px;height:48px;border-radius:8px;flex:none}
+.cover svg{width:100%;height:100%;stroke-width:3}
+.info{min-width:0;display:block}
+.info b,.info span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info span{color:var(--dim);font-size:13px}
+.on-air .info b,.liked,.active{color:var(--hot)}
+.liked svg{fill:currentColor}
+.player{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.player>div{max-width:688px;margin:auto}
+.controls{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.controls button{width:44px;height:44px}
+#play{background:var(--text);color:var(--bg);border-radius:50%;width:52px;height:52px}
+input[type=range]{width:100%;accent-color:var(--hot)}
+.time{display:flex;justify-content:space-between;color:var(--dim);font-size:12px}
+dialog{margin:auto;width:min(92vw,400px);background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:20px}
+dialog::backdrop{background:#000a}
+dialog .row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+input[type=file]{margin-top:12px;max-width:100%}
+#msg{color:var(--cool);margin-top:10px;min-height:20px}
+.mini{border:1px solid var(--line);border-radius:14px;padding:5px 10px;font-size:13px}
+.line{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.line b{flex:1 1 100%}
+.info span svg{width:14px;height:14px;color:var(--cool);vertical-align:-2px;margin-left:4px}
+#notice p{border:1px solid var(--hot);border-radius:12px;padding:10px;margin-top:10px}
+[hidden]{display:none!important}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+img{-webkit-user-drag:none;pointer-events:none}
+img.cover{object-fit:cover}
+#authDlg{text-align:center;padding:26px}
+#authDlg>svg{width:48px;height:48px;color:var(--hot)}
+.seg{display:flex;background:var(--panel);border-radius:14px;padding:4px;margin:14px 0 4px}
+.seg button{flex:1;padding:8px;border-radius:11px}
+.seg .on{background:var(--text);color:var(--bg)}
+.field{position:relative}
+.field button{position:absolute;right:6px;bottom:6px;padding:6px}
+#authDlg .btn{width:100%;margin-top:14px}
+.link{color:var(--dim);margin-top:12px;width:100%}
+#authMsg{color:var(--cool);min-height:20px;margin-top:8px;font-size:13px}
+body{padding-bottom:110px}
+.player{display:flex;align-items:center;gap:10px}
+#openFull{flex:1;min-width:0;justify-content:flex-start;text-align:left;gap:12px}
+#mPlay{width:44px;height:44px}
+.verified{display:inline-block;width:15px!important;height:15px!important;vertical-align:-2px;margin-left:5px;fill:var(--cool);stroke:var(--bg)}
+#full{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border:0;border-radius:0;padding:calc(12px + env(safe-area-inset-top)) 24px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(var(--tint,#5a3a80),#140c22 85%)}
+#full[open]{display:flex;flex-direction:column}
+#full>*{width:100%;max-width:480px;margin-left:auto;margin-right:auto;flex:none}
+.top{display:flex;justify-content:space-between;align-items:center;text-align:center}
+.top small,.top b{display:block}
+#full>#fCover{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:20px 0}
+#fCover .cover{width:min(100%,56vh);height:auto;aspect-ratio:1;border-radius:10px;display:block}
+.meta{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.meta .info{flex:1}
+#nowTitle{font-size:22px}
+#nowArtist{font-size:16px}
+#fLike svg{width:30px;height:30px}
+#play{width:68px;height:68px}
+#play svg{width:28px;height:28px;fill:currentColor}
+#prev svg,#next svg{width:30px;height:30px;fill:currentColor}
+#hint{flex:1;text-align:center;color:var(--cool);font-size:13px}
+#menu{display:flex;flex-direction:column;margin-top:10px}
+#menu button{justify-content:flex-start;padding:12px 0}
+*{-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:transform .12s}
+button:active{transform:scale(.94)}
+button:focus:not(:focus-visible){outline:none}
+#full:focus{outline:none}
+#fCover{touch-action:manipulation}
+#full[open]{animation:up .32s cubic-bezier(.2,.8,.2,1)}
+#full.closing{animation:down .25s ease-in forwards}
+@keyframes up{from{transform:translateY(100%)}}
+@keyframes down{to{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){#full[open],#full.closing{animation:none}button{transition:none}}
+@property --tint{syntax:"<color>";inherits:false;initial-value:#5a3a80}
+#full{transition:--tint .6s}
+.tabs button,.seg button,.track,.mini,.ghost,.btn,input{transition:background-color .25s,color .25s,border-color .25s,transform .12s}
+.track:active{transform:scale(.985)}
+input:focus{border-color:var(--cool)}
+#fCover{transition:transform .4s cubic-bezier(.3,1.4,.5,1)}
+#full.paused #fCover{transform:scale(.9)}
+.player:not([hidden]){animation:rise .35s cubic-bezier(.2,.8,.2,1)}
+dialog:not(#full){opacity:0;transform:scale(.94);transition:opacity .2s,transform .2s,overlay .2s allow-discrete,display .2s allow-discrete}
+dialog:not(#full)[open]{opacity:1;transform:none}
+@starting-style{dialog:not(#full)[open]{opacity:0;transform:scale(.94)}}
+dialog::backdrop{animation:fade .25s}
+#notice p,.line{animation:rise .3s}
+.pop svg{animation:beat .4s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes beat{40%{transform:scale(1.4)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,dialog::backdrop{animation:none!important;transition:none!important}}
+.empty{color:var(--dim);padding:30px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Chorus</h1>
+    <div>
+      <button class="ghost" id="authBtn">Войти</button>
+          </div>
+  </header>
+  <div id="notice"></div>
+  <button class="ghost" id="modBtn" hidden style="margin-top:10px">Модерация</button>
+  <input type="search" id="search" placeholder="Трек или исполнитель">
+  <div class="tabs">
+    <button data-tab="all" class="on">Все</button>
+    <button data-tab="liked">Любимые</button>
+        <button data-tab="pl">Плейлисты</button>
+  </div>
+  <div id="list"></div>
+</div>
+
+<div class="player" id="mini" hidden>
+  <button id="openFull" aria-label="Открыть плеер"><span id="mCover"></span><span class="info"><b id="mTitle"></b><span id="mArtist"></span></span></button>
+  <button id="mPlay" aria-label="Играть"></button>
+</div>
+
+<dialog id="full" tabindex="-1" autofocus>
+  <div class="top"><button id="collapse" aria-label="Свернуть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><div><small id="fromLabel"></small><b id="fromName"></b></div><button id="fMore" aria-label="Еще"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:3.5"><path d="M12 5h.01M12 12h.01M12 19h.01"/></svg></button></div>
+  <div id="fCover"></div>
+  <div class="meta"><div class="info"><b id="nowTitle"></b><span id="nowArtist"></span></div><button id="fLike" aria-label="Нравится"></button></div>
+  <input type="range" id="seek" value="0" max="1000" aria-label="Позиция">
+  <div class="time"><span id="cur">0:00</span><span id="dur">-0:00</span></div>
+  <div class="controls">
+    <button id="shuffle" aria-label="Перемешать"></button>
+    <button id="prev" aria-label="Назад"></button>
+    <button id="play" aria-label="Играть"></button>
+    <button id="next" aria-label="Вперед"></button>
+    <button id="timer" aria-label="Таймер сна"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6a8 8 0 100 16 8 8 0 000-16zM12 10v4M9 2h6"/></svg></button>
+  </div>
+  <div class="controls"><button id="repeat" aria-label="Повтор трека"></button><span id="hint"></span>
+    <button id="share" aria-label="Поделиться"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 3a3 3 0 100 6 3 3 0 000-6zM6 9a3 3 0 100 6 3 3 0 000-6zM18 15a3 3 0 100 6 3 3 0 000-6zM8.600 10.500l6.800-3M8.600 13.500l6.800 3"/></svg></button>
+    <button id="queue" aria-label="Очередь"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  </div>
+</dialog>
+
+<dialog id="menuDlg"><b id="menuTitle"></b><div id="menu"></div><div class="row"><button class="ghost" data-close>Закрыть</button></div></dialog>
+
+<dialog id="pickDlg"><b>Добавить в плейлист</b><div id="pick"></div><div class="row"><button class="ghost" data-close>Закрыть</button></div></dialog>
+<dialog id="modDlg"><b>Модерация</b>
+  <input type="text" id="warnText" maxlength="200" placeholder="Текст предупреждения">
+  <button class="btn" id="addBtn" hidden style="margin-top:10px">Добавить трек</button>
+  <div id="mod"></div><div class="row"><button class="ghost" data-close>Закрыть</button></div></dialog>
+
+<dialog id="authDlg">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M7 6v12M12 3v18M17 7v10M21 10v4"/></svg>
+  <h1>Chorus</h1>
+  <div class="seg"><button id="mIn" class="on">Вход</button><button id="mUp">Регистрация</button></div>
+  <form id="authForm">
+    <input type="email" id="email" placeholder="Почта" autocomplete="email" required>
+    <div class="field">
+      <input type="password" id="pass" placeholder="Пароль (от 6 символов)" minlength="6" required style="padding-right:46px">
+      <button type="button" id="eye" aria-label="Показать пароль"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z"/></svg></button>
+    </div>
+    <div id="authMsg"></div>
+    <button class="btn" id="go">Войти</button>
+  </form>
+  <button class="link" id="reset">Забыли пароль?</button>
+  <button class="link" data-close>Закрыть</button>
+</dialog>
+
+<dialog id="upDlg">
+  <b>Новый трек</b>
+  <input type="url" id="link" placeholder="Прямая ссылка на mp3 (https://)">
+  <input type="url" id="coverUrl" placeholder="Ссылка на обложку PNG (не обязательно)">
+  <input type="text" id="title" maxlength="80" placeholder="Название">
+  <input type="text" id="artist" maxlength="80" placeholder="Исполнитель">
+  <div id="msg"></div>
+  <div class="row">
+    <button class="btn" id="send">Опубликовать</button>
+    <button class="ghost" data-close>Закрыть</button>
+  </div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.js"></script>
+<script>
+// ===== ВСТАВЬТЕ СВОИ ДАННЫЕ =====
+const firebaseConfig = {
+  apiKey: "AIzaSyDmzRW12tpMmgpohuA7j4AZN30nAkJiVZE",
+  authDomain: "chorus-4f32d.firebaseapp.com",
+  databaseURL: "https://chorus-4f32d-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "chorus-4f32d",
+  storageBucket: "chorus-4f32d.firebasestorage.app",
+  messagingSenderId: "957505318885",
+  appId: "1:957505318885:web:c25607b51d937a2ad1490c"
+};
+// ================================
+
+const $ = id => document.getElementById(id);
+const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const I = {
+  play: "M7 4l13 8-13 8z", pause: "M8 5v14M16 5v14",
+  prev: "M19 5L9 12l10 7zM5 5v14", next: "M5 5l10 7-10 7zM19 5v14",
+  shuffle: "M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3",
+  repeat: "M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3",
+  heart: "M12 20S3 14.5 3 8.5A4.5 4.5 0 0112 6a4.5 4.5 0 019 2.500C21 14.5 12 20 12 20z",
+  trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"
+};
+["shuffle","prev","play","next","repeat"].forEach(k => $(k).innerHTML = icon(I[k]));
+
+const audio = new Audio();
+let tracks = [], likes = {}, tab = "all", current = null, user = null;
+const OWNER = "artemkim219@gmail.com";
+let playlists = [], openPl = null, profiles = {}, badges = {}, bans = {}, mods = {}, reports = {}, warns = {};
+let owner = false, staff = false, canAdd = false, banned = false, userRefs = [];
+let shuffle = false, repeat = false, db, auth, likesRef;
+
+function cover(seed) {
+  let h = 0;
+  for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const a = h % 360, y = 14 + h % 20;
+  return `<span class="cover"><svg viewBox="0 0 48 48" style="stroke:none">
+    <rect width="48" height="48" rx="8" fill="hsl(${a} 60% 45%)"/>
+    <path d="M0 ${y}Q12 ${y-12} 24 ${y}T48 ${y}V48H0Z" fill="hsl(${(a+50)%360} 70% 62%)"/>
+    <path d="M0 ${y+12}Q12 ${y+22} 24 ${y+12}T48 ${y+12}V48H0Z" fill="hsl(${(a+100)%360} 55% 30%)"/>
+  </svg></span>`;
+}
+
+function visible() {
+  const q = $("search").value.trim().toLowerCase();
+  return tracks.filter(t =>
+    (!t.blocked || staff) &&
+    (tab !== "pl" || openPl?.items?.[t.id]) &&
+    (tab !== "liked" || likes[t.id]) &&
+    (tab !== "mine" || (user && t.uid === user.uid)) &&
+    (t.title + " " + t.artist).toLowerCase().includes(q));
+}
+
+function btn(parent, label, fn, cls = "mini", d) {
+  const b = document.createElement("button");
+  d ? (b.innerHTML = icon(d), b.ariaLabel = b.title = label) : b.textContent = label;
+  b.className = cls; b.onclick = fn; parent.append(b);
+  return b;
+}
+function line(parent, text) {
+  const el = document.createElement("div"), b = document.createElement("b");
+  el.className = "line"; b.textContent = text; el.append(b); parent.append(el);
+  return el;
+}
+const toggle = (path, on) => db.ref(path).set(on ? null : true);
+function report(type, target) {
+  if (!user) return $("authDlg").showModal();
+  db.ref("reports").push({ type, target, uid: user.uid, time: Date.now() })
+    .then(() => alert("Жалоба отправлена."), () => alert("Не удалось отправить."));
+}
+
+function renderPlaylists(list) {
+  list.innerHTML = "";
+  if (user && !banned) {
+    const name = document.createElement("input");
+    name.type = "text"; name.maxLength = 60; name.placeholder = "Название нового плейлиста";
+    list.append(name);
+    btn(list, "Создать плейлист", () => name.value.trim() && db.ref("playlists").push({ name: name.value.trim(), uid: user.uid }));
+  }
+  playlists.filter(p => (!p.blocked || staff) && p.name.toLowerCase().includes($("search").value.trim().toLowerCase())).forEach(p => {
+    const el = line(list, p.name + (p.blocked ? " (заблокирован)" : ""));
+    btn(el, "Открыть", () => { openPl = p; render(); animateList(); });
+    btn(el, "Пожаловаться", () => report("playlist", p.id));
+    if (staff) btn(el, p.blocked ? "Разблокировать" : "Заблокировать", () => toggle(`playlists/${p.id}/blocked`, p.blocked));
+    if (staff || (user && p.uid === user.uid && !p.blocked)) btn(el, "Удалить", () => db.ref("playlists/" + p.id).remove());
+  });
+}
+
+function pickPlaylist(t) {
+  if (!user) return $("authDlg").showModal();
+  const box = $("pick"), mine = playlists.filter(p => p.uid === user.uid && !p.blocked);
+  box.innerHTML = mine.length ? "" : '<p class="empty">Сначала создайте плейлист.</p>';
+  mine.forEach(p => btn(line(box, p.name), p.items?.[t.id] ? "Убрать" : "Добавить", () => {
+    toggle(`playlists/${p.id}/items/${t.id}`, p.items?.[t.id]); $("pickDlg").close();
+  }));
+  $("pickDlg").showModal();
+}
+
+function renderMod() {
+  const box = $("mod");
+  box.innerHTML = "";
+  if (!staff) return;
+  Object.entries(reports).forEach(([id, r]) => {
+    const item = (r.type === "track" ? tracks : playlists).find(x => x.id === r.target);
+    const el = line(box, "Жалоба: " + (item ? item.title || item.name : "уже удалено"));
+    if (item) btn(el, item.blocked ? "Разблокировать" : "Заблокировать", () => toggle(`${r.type}s/${item.id}/blocked`, item.blocked));
+    btn(el, "Закрыть жалобу", () => db.ref("reports/" + id).remove());
+  });
+  Object.entries(profiles).forEach(([id, p]) => {
+    const el = line(box, p.name + (bans[id] ? " (забанен)" : "") + ` · предупреждений: ${Object.keys(warns[id] || {}).length}`);
+    btn(el, badges[id] ? "Снять галочку" : "Дать галочку", () => toggle("badges/" + id, badges[id]));
+    if (id === user.uid) return;
+    btn(el, bans[id] ? "Разбанить" : "Забанить", () => toggle("bans/" + id, bans[id]));
+    btn(el, "Предупредить", () => {
+      const text = $("warnText").value.trim();
+      if (!text) return alert("Введите текст предупреждения вверху окна.");
+      db.ref("warns/" + id).push({ text, time: Date.now() }).then(() => $("warnText").value = "");
+    });
+    if (warns[id]) btn(el, "Снять предупреждения", () => db.ref("warns/" + id).remove());
+    if (owner) {
+      const role = (n, label) => btn(el, mods[id] === n ? "Снять: " + label : "Назначить: " + label,
+        () => db.ref("mods/" + id).set(mods[id] === n ? null : n));
+      role(1, "модератор"); role(2, "главный модератор");
+    }
+  });
+}
+
+function refresh() {
+  staff = owner || !!(user && mods[user.uid] && !bans[user.uid]);
+  banned = !owner && !!(user && bans[user.uid]);
+  $("modBtn").hidden = !staff;
+  canAdd = owner || !!(staff && mods[user.uid] === 2);
+  $("addBtn").hidden = !canAdd;
+  if (!staff) $("modDlg").close();
+  if (!canAdd) $("upDlg").close();
+  const n = $("notice");
+  n.innerHTML = "";
+  const note = text => { const e = document.createElement("p"); e.textContent = text; n.append(e); };
+  if (banned) note("Ваш аккаунт заблокирован.");
+  if (user && !user.emailVerified) note("Подтвердите почту по ссылке из письма, затем войдите заново.");
+  if (user) Object.values(warns[user.uid] || {}).forEach(w => note("Предупреждение: " + w.text));
+  render(); renderMod();
+}
+
+function watchUser(u) {
+  userRefs.forEach(r => r.off()); userRefs = [];
+  mods = {}; bans = {}; warns = {}; reports = {};
+  owner = !!u && u.email === OWNER && u.emailVerified;
+  if (!u) return refresh();
+  db.ref("profiles/" + u.uid).set({ name: u.email.split("@")[0] }).catch(() => {});
+  const watch = (path, fn) => {
+    const r = db.ref(path); userRefs.push(r);
+    r.on("value", s => { fn(s.val()); refresh(); }, () => {});
+  };
+  let full = false;
+  const watchStaff = () => {
+    if (full) return;
+    full = true;
+    watch("bans", v => bans = v || {});
+    watch("warns", v => warns = v || {});
+    watch("reports", v => reports = v || {});
+  };
+  if (owner) { watch("mods", v => mods = v || {}); watchStaff(); return; }
+  watch("bans/" + u.uid, v => bans[u.uid] = v);
+  watch("warns/" + u.uid, v => warns[u.uid] = v);
+  watch("mods/" + u.uid, v => { mods[u.uid] = v; if (v) watchStaff(); });
+}
+
+const CHECK = '<svg class="verified" viewBox="0 0 24 24" aria-label="Проверено"><circle cx="12" cy="12" r="10" style="stroke:none"/><path d="M7.5 12.5l3 3 6-6"/></svg>';
+function artistLine(el, t) {
+  el.textContent = t.artist + (t.blocked ? " · заблокирован" : "");
+  el.insertAdjacentHTML("beforeend", CHECK);
+}
+function artwork(box, t) {
+  box.innerHTML = cover(t.title + t.artist);
+  box.dataset.key = t.cover || "";
+  if (!t.cover) return;
+  const img = new Image();
+  img.className = "cover"; img.alt = "";
+  img.onload = () => { if (box.dataset.key === t.cover) box.replaceChildren(img); };
+  img.src = t.cover;
+}
+function like(t) {
+  if (!user) return $("authDlg").showModal();
+  popId = t.id;
+  likesRef.child(t.id).set(likes[t.id] ? null : true);
+  if (current?.id === t.id && !calm.matches) $("fLike").animate([{ transform: "scale(1.4)" }, { transform: "scale(1)" }], 350);
+}
+function openMenu(t) {
+  const box = $("menu");
+  box.innerHTML = "";
+  $("menuTitle").textContent = t.title;
+  const item = (label, fn) => btn(box, label, () => { $("menuDlg").close(); fn(); }, "");
+  item("Добавить в плейлист", () => pickPlaylist(t));
+  item("Пожаловаться", () => report("track", t.id));
+  if (staff) {
+    item(t.blocked ? "Разблокировать" : "Заблокировать", () => toggle(`tracks/${t.id}/blocked`, t.blocked));
+    item("Удалить", () => db.ref("tracks/" + t.id).remove());
+  }
+  $("menuDlg").showModal();
+}
+function updateFull() {
+  if (!current) return;
+  current = tracks.find(t => t.id === current.id) || current;
+  $("fLike").innerHTML = icon(I.heart);
+  $("fLike").classList.toggle("liked", !!likes[current.id]);
+}
+
+function render() {
+  updateFull();
+  const list = $("list"), items = visible();
+  if (tab === "pl" && !openPl) return renderPlaylists(list);
+  list.innerHTML = items.length ? "" : '<p class="empty">Здесь пока пусто. Загрузите трек или измените поиск.</p>';
+  if (tab === "pl") btn(list, "Назад к плейлистам", () => { openPl = null; render(); animateList(); });
+  items.forEach(t => {
+    const row = document.createElement("div");
+    row.className = "track" + (current?.id === t.id ? " on-air" : "");
+    row.innerHTML = '<button class="main"><span></span><span class="info"><b></b><span></span></span></button>';
+    const main = row.firstChild;
+    artwork(main.firstChild, t);
+    row.querySelector("b").textContent = t.title;
+    artistLine(row.querySelector(".info span"), t);
+    main.onclick = () => tapTrack(t);
+    btn(row, "Нравится", () => like(t), (likes[t.id] ? "liked" : "") + (popId === t.id ? " pop" : ""), I.heart);
+    if (popId === t.id) setTimeout(() => popId = null, 450);
+    btn(row, "Еще", () => openMenu(t), "", "M12 5h.01M12 12h.01M12 19h.01");
+    list.append(row);
+  });
+}
+
+function openPlayer() {
+  const d = $("full");
+  if (!d.open) { d.classList.remove("closing"); d.showModal(); }
+}
+function closePlayer() {
+  const d = $("full");
+  if (!d.open || d.classList.contains("closing")) return;
+  d.classList.add("closing");
+  setTimeout(() => { d.close(); d.classList.remove("closing"); }, 240);
+}
+function restart() {
+  audio.currentTime = 0;
+  audio.play().catch(() => {});
+}
+let lastTap = { id: null, time: 0 }, openTimer;
+function tapTrack(t) {
+  const now = Date.now(), twice = lastTap.id === t.id && now - lastTap.time < 300;
+  lastTap = { id: t.id, time: twice ? 0 : now };
+  clearTimeout(openTimer);
+  if (current?.id !== t.id) { start(t); openPlayer(); }
+  else if (twice) { restart(); openPlayer(); }
+  else openTimer = setTimeout(openPlayer, 300);
+}
+
+function start(t, force) {
+  if (!force && current?.id === t.id) return;
+  current = t;
+  audio.src = t.url;
+  audio.play().catch(() => {});
+  $("mini").hidden = false;
+  $("nowTitle").textContent = $("mTitle").textContent = t.title;
+  artistLine($("nowArtist"), t);
+  artistLine($("mArtist"), t);
+  artwork($("mCover"), t);
+  artwork($("fCover"), t);
+  $("fromLabel").textContent = openPl ? "Из плейлиста" : "Сейчас играет";
+  $("fromName").textContent = openPl ? openPl.name : tab === "liked" ? "Любимые" : "Все треки";
+  let h = 0;
+  for (const c of t.title + t.artist) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  tint(`hsl(${h % 360} 55% 35%)`);
+  if (t.cover) {
+    const probe = new Image();
+    probe.crossOrigin = "anonymous";
+    probe.onload = () => {
+      if (current.id !== t.id) return;
+      try {
+        const c = document.createElement("canvas").getContext("2d");
+        c.drawImage(probe, 0, 0, 1, 1);
+        const [r, g, b] = c.getImageData(0, 0, 1, 1).data;
+        tint(`rgb(${r},${g},${b})`);
+      } catch (e) {}
+    };
+    probe.src = t.cover;
+  }
+  if ("mediaSession" in navigator)
+    navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, artwork: t.cover ? [{ src: t.cover }] : [] });
+  render();
+  [$("fCover"), document.querySelector(".meta"), $("openFull")].forEach(el => appear(el, 10));
+}
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+function appear(el, y = 12, delay = 0) {
+  if (calm.matches) return;
+  el.animate([{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: "none" }],
+    { duration: 320, delay, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+}
+const animateList = () => [...$("list").children].forEach((el, i) => appear(el, 14, Math.min(i, 10) * 35));
+let popId = null, loaded = false;
+const tint = color => $("full").style.setProperty("--tint", color);
+
+function step(dir) {
+  const q = visible();
+  if (!q.length) return;
+  let i = q.findIndex(t => t.id === current?.id);
+  if (shuffle && q.length > 1) {
+    let r; do r = Math.random() * q.length | 0; while (r === i);
+    i = r;
+  } else i = (i + dir + q.length) % q.length;
+  start(q[i], true);
+}
+
+const fmt = s => isFinite(s) ? Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0") : "0:00";
+$("play").onclick = () => !current ? step(1) : audio.paused ? audio.play() : audio.pause();
+$("next").onclick = () => step(1);
+$("prev").onclick = () => audio.currentTime > 3 ? audio.currentTime = 0 : step(-1);
+$("shuffle").onclick = e => { shuffle = !shuffle; e.currentTarget.classList.toggle("active", shuffle); };
+$("repeat").onclick = e => { repeat = !repeat; e.currentTarget.classList.toggle("active", repeat); };
+const playIcon = () => $("play").innerHTML = $("mPlay").innerHTML = icon(audio.paused ? I.play : I.pause);
+function smooth() {
+  if (audio.paused) return;
+  if (audio.duration) $("seek").value = audio.currentTime / audio.duration * 1000;
+  requestAnimationFrame(smooth);
+}
+audio.onplay = audio.onpause = () => {
+  playIcon();
+  $("full").classList.toggle("paused", audio.paused);
+  if (!calm.matches) $("play").firstChild.animate([{ transform: "scale(.5)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], 220);
+  smooth();
+};
+playIcon();
+$("mPlay").onclick = () => $("play").click();
+$("openFull").onclick = openPlayer;
+$("collapse").onclick = closePlayer;
+$("full").addEventListener("cancel", e => { e.preventDefault(); closePlayer(); });
+let coverTap = 0;
+$("fCover").onclick = () => {
+  const now = Date.now();
+  if (now - coverTap < 300) { restart(); coverTap = 0; } else coverTap = now;
+};
+$("fLike").onclick = () => current && like(current);
+$("fMore").onclick = () => current && openMenu(current);
+$("share").onclick = () => {
+  if (!current) return;
+  const text = `${current.artist} — ${current.title}`;
+  if (navigator.share) navigator.share({ text }).catch(() => {});
+  else navigator.clipboard?.writeText(text).then(() => $("hint").textContent = "Скопировано", () => {});
+};
+$("queue").onclick = () => {
+  const box = $("menu");
+  box.innerHTML = "";
+  $("menuTitle").textContent = "Очередь";
+  visible().forEach(t => btn(box, `${t.title} — ${t.artist}`, () => { $("menuDlg").close(); start(t); }, current?.id === t.id ? "active" : ""));
+  $("menuDlg").showModal();
+};
+let sleep, sleepStep = 0;
+$("timer").onclick = e => {
+  const minutes = [0, 15, 30, 60][sleepStep = (sleepStep + 1) % 4];
+  clearTimeout(sleep);
+  if (minutes) sleep = setTimeout(() => { audio.pause(); sleepStep = 0; $("hint").textContent = ""; $("timer").classList.remove("active"); }, minutes * 60000);
+  e.currentTarget.classList.toggle("active", !!minutes);
+  $("hint").textContent = minutes ? `Сон через ${minutes} мин` : "";
+};
+audio.onended = () => repeat ? audio.play() : step(1);
+audio.ontimeupdate = () => {
+  $("seek").value = audio.currentTime / audio.duration * 1000 || 0;
+  $("cur").textContent = fmt(audio.currentTime);
+  $("dur").textContent = "-" + fmt(audio.duration - audio.currentTime);
+};
+$("seek").oninput = e => { if (audio.duration) audio.currentTime = e.target.value / 1000 * audio.duration; };
+if ("mediaSession" in navigator) {
+  navigator.mediaSession.setActionHandler("nexttrack", () => step(1));
+  navigator.mediaSession.setActionHandler("previoustrack", () => step(-1));
+}
+
+$("search").oninput = render;
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
+  tab = b.dataset.tab; openPl = null;
+  setTimeout(animateList);
+  document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b));
+  render();
+});
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+
+if (firebaseConfig.apiKey.startsWith("ВАШ")) {
+  $("list").innerHTML = '<p class="empty">Вставьте данные Firebase и Cloudinary в начале скрипта.</p>';
+  $("authBtn").disabled = $("addBtn").disabled = true;
+} else {
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth(); db = firebase.database();
+
+  auth.onAuthStateChanged(u => {
+    likesRef?.off();
+    user = u; likes = {};
+    watchUser(u);
+    $("authBtn").textContent = u ? "Выйти" : "Войти";
+    if (u) {
+      likesRef = db.ref("likes/" + u.uid);
+      likesRef.on("value", s => { likes = s.val() || {}; render(); });
+    }
+    render();
+  });
+  db.ref("playlists").on("value", s => {
+    playlists = Object.entries(s.val() || {}).map(([id, p]) => ({ id, ...p })).reverse();
+    if (openPl) openPl = playlists.find(p => p.id === openPl.id && (!p.blocked || staff)) || null;
+    render(); renderMod();
+  });
+  db.ref("profiles").on("value", s => { profiles = s.val() || {}; render(); renderMod(); });
+  db.ref("badges").on("value", s => { badges = s.val() || {}; render(); renderMod(); });
+  $("modBtn").onclick = () => { renderMod(); $("modDlg").showModal(); };
+  db.ref("tracks").on("value", s => {
+    tracks = Object.entries(s.val() || {}).map(([id, t]) => ({ id, ...t })).reverse();
+    render();
+    if (!loaded) { loaded = true; animateList(); }
+  });
+
+  $("authBtn").onclick = () => user ? auth.signOut() : $("authDlg").showModal();
+  auth.languageCode = "ru";
+  let signUp = false;
+  const say = text => $("authMsg").textContent = text;
+  const mode = up => {
+    signUp = up; say("");
+    $("mIn").classList.toggle("on", !up); $("mUp").classList.toggle("on", up);
+    $("go").textContent = up ? "Создать аккаунт" : "Войти";
+    $("pass").autocomplete = up ? "new-password" : "current-password";
+  };
+  $("mIn").onclick = () => mode(false);
+  $("mUp").onclick = () => mode(true);
+  $("eye").onclick = () => $("pass").type = $("pass").type === "password" ? "text" : "password";
+  const errors = {
+    "auth/email-already-in-use": "Эта почта уже зарегистрирована.",
+    "auth/invalid-email": "Неверный формат почты.",
+    "auth/weak-password": "Пароль слишком простой.",
+    "auth/invalid-credential": "Неверная почта или пароль.",
+    "auth/invalid-login-credentials": "Неверная почта или пароль.",
+    "auth/operation-not-allowed": "В Firebase не включен вход по почте и паролю.",
+    "auth/too-many-requests": "Слишком много попыток. Попробуйте позже."
+  };
+  const fault = e => say(errors[e.code] || "Ошибка: " + e.code);
+  $("authForm").onsubmit = e => {
+    e.preventDefault();
+    say("Подождите...");
+    auth[signUp ? "createUserWithEmailAndPassword" : "signInWithEmailAndPassword"]($("email").value.trim(), $("pass").value)
+      .then(c => {
+        if (!c.user.emailVerified) c.user.sendEmailVerification().catch(() => {});
+        $("pass").value = ""; say("");
+        $("authDlg").close();
+      }).catch(fault);
+  };
+  $("reset").onclick = () => {
+    const mail = $("email").value.trim();
+    if (!mail) return say("Сначала введите почту.");
+    auth.sendPasswordResetEmail(mail).then(() => say("Письмо для сброса отправлено."), fault);
+  };
+
+  $("addBtn").onclick = () => { $("msg").textContent = ""; $("upDlg").showModal(); };
+  $("send").onclick = () => {
+    const url = $("link").value.trim(), art = $("coverUrl").value.trim(), title = $("title").value.trim();
+    const msg = text => $("msg").textContent = text;
+    if (!canAdd) return msg("Нет прав на добавление.");
+    if (!url.startsWith("https://") || !title) return msg("Нужны ссылка https:// на mp3 и название.");
+    if (art && !art.startsWith("https://")) return msg("Ссылка на обложку должна начинаться с https://");
+    const fail = text => { $("send").disabled = false; msg(text); };
+    $("send").disabled = true;
+    msg("Проверяю ссылку...");
+    const probe = new Audio();
+    probe.preload = "metadata";
+    probe.onerror = () => fail("По этой ссылке аудио не открывается.");
+    probe.onloadedmetadata = () => {
+      const track = { title, url, artist: $("artist").value.trim() || "Неизвестный", uid: user.uid };
+      if (art) track.cover = art;
+      db.ref("tracks").push(track).then(() => {
+        $("send").disabled = false;
+        $("link").value = $("coverUrl").value = $("title").value = $("artist").value = msg("");
+        $("upDlg").close();
+      }, () => fail("База отклонила запись. Проверьте правила."));
+    };
+    probe.src = url;
+  };
+}
+
+["copy", "cut", "contextmenu", "selectstart", "dragstart"].forEach(type =>
+  document.addEventListener(type, e => { if (!e.target.closest?.("input")) e.preventDefault(); }));
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && ["c", "x", "a", "s", "u", "p"].includes(e.key.toLowerCase()) && !e.target.closest("input")) e.preventDefault();
+});
+</script>
+</body>
+</html>
