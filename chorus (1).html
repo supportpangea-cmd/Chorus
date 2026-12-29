@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c1a2e">
+<title>Chorus</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&family=Golos+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1b1030;--panel:#27193f;--line:#3b2a58;--text:#f5efff;--dim:#a999c4;--hot:#ffb457;--cool:#6fe3d2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:15px "Golos Text",sans-serif;padding:env(safe-area-inset-top) 0 190px}
+.wrap{max-width:720px;margin:auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font:600 26px Unbounded,sans-serif}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+:focus-visible{outline:2px solid var(--cool);outline-offset:2px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{background:var(--hot);color:var(--bg);font-weight:600;border-radius:24px;padding:10px 16px}
+.ghost{border:1px solid var(--line);border-radius:24px;padding:9px 14px}
+input[type=url],input[type=text],input[type=search],input[type=email],input[type=password]{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.tabs{display:flex;gap:8px;margin:14px 0}
+.tabs button{border-radius:20px;padding:7px 14px;background:var(--panel)}
+.tabs button.on{background:var(--text);color:var(--bg)}
+.track{display:flex;align-items:center;gap:12px;padding:8px 0}
+.track .main{flex:1;min-width:0;text-align:left;justify-content:flex-start;gap:12px}
+.cover{width:48px;height:48px;border-radius:8px;flex:none}
+.cover svg{width:100%;height:100%;stroke-width:3}
+.info{min-width:0;display:block}
+.info b,.info span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info span{color:var(--dim);font-size:13px}
+.on-air .info b,.liked,.active{color:var(--hot)}
+.liked svg{fill:currentColor}
+.player{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.player>div{max-width:688px;margin:auto}
+.controls{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.controls button{width:44px;height:44px}
+#play{background:var(--text);color:var(--bg);border-radius:50%;width:52px;height:52px}
+input[type=range]{width:100%;accent-color:var(--hot)}
+.time{display:flex;justify-content:space-between;color:var(--dim);font-size:12px}
+dialog{margin:auto;width:min(92vw,400px);background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:20px}
+dialog::backdrop{background:#000a}
+dialog .row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+input[type=file]{margin-top:12px;max-width:100%}
+#msg{color:var(--cool);margin-top:10px;min-height:20px}
+.mini{border:1px solid var(--line);border-radius:14px;padding:5px 10px;font-size:13px}
+.line{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.line b{flex:1 1 100%}
+.info span svg{width:14px;height:14px;color:var(--cool);vertical-align:-2px;margin-left:4px}
+#notice p{border:1px solid var(--hot);border-radius:12px;padding:10px;margin-top:10px}
+[hidden]{display:none!important}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+img{-webkit-user-drag:none;pointer-events:none}
+img.cover{object-fit:cover}
+#authDlg{text-align:center;padding:26px}
+#authDlg>svg{width:48px;height:48px;color:var(--hot)}
+.seg{display:flex;background:var(--panel);border-radius:14px;padding:4px;margin:14px 0 4px}
+.seg button{flex:1;padding:8px;border-radius:11px}
+.seg .on{background:var(--text);color:var(--bg)}
+.field{position:relative}
+.field button{position:absolute;right:6px;bottom:6px;padding:6px}
+#authDlg .btn{width:100%;margin-top:14px}
+.link{color:var(--dim);margin-top:12px;width:100%}
+#authMsg{color:var(--cool);min-height:20px;margin-top:8px;font-size:13px}
+body{padding-bottom:110px}
+.player{display:flex;align-items:center;gap:10px}
+#openFull{flex:1;min-width:0;justify-content:flex-start;text-align:left;gap:12px}
+#mPlay{width:44px;height:44px}
+.verified{display:inline-block;width:15px!important;height:15px!important;vertical-align:-2px;margin-left:5px;fill:var(--cool);stroke:var(--bg)}
+#full{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border:0;border-radius:0;padding:calc(12px + env(safe-area-inset-top)) 24px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(var(--tint,#5a3a80),#140c22 85%)}
+#full[open]{display:flex;flex-direction:column}
+#full>*{width:100%;max-width:480px;margin-left:auto;margin-right:auto;flex:none}
+.top{display:flex;justify-content:space-between;align-items:center;text-align:center}
+.top small,.top b{display:block}
+#full>#fCover{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:20px 0}
+#fCover .cover{width:min(100%,56vh);height:auto;aspect-ratio:1;border-radius:10px;display:block}
+.meta{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.meta .info{flex:1}
+#nowTitle{font-size:22px}
+#nowArtist{font-size:16px}
+#fLike svg{width:30px;height:30px}
+#play{width:68px;height:68px}
+#play svg{width:28px;height:28px;fill:currentColor}
+#prev svg,#next svg{width:30px;height:30px;fill:currentColor}
+#hint{flex:1;text-align:center;color:var(--cool);font-size:13px}
+#menu{display:flex;flex-direction:column;margin-top:10px}
+#menu button{justify-content:flex-start;padding:12px 0}
+*{-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:transform .12s}
+button:active{transform:scale(.94)}
+button:focus:not(:focus-visible){outline:none}
+#full:focus{outline:none}
+#fCover{touch-action:manipulation}
+#full[open]{animation:up .32s cubic-bezier(.2,.8,.2,1)}
+#full.closing{animation:down .25s ease-in forwards}
+@keyframes up{from{transform:translateY(100%)}}
+@keyframes down{to{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){#full[open],#full.closing{animation:none}button{transition:none}}
+@property --tint{syntax:"<color>";inherits:false;initial-value:#5a3a80}
+#full{transition:--tint .6s}
+.tabs button,.seg button,.track,.mini,.ghost,.btn,input{transition:background-color .25s,color .25s,border-color .25s,transform .12s}
+.track:active{transform:scale(.985)}
+input:focus{border-color:var(--cool)}
+#fCover{transition:transform .4s cubic-bezier(.3,1.4,.5,1)}
+#full.paused #fCover{transform:scale(.9)}
+.player:not([hidden]){animation:rise .35s cubic-bezier(.2,.8,.2,1)}
+dialog:not(#full){opacity:0;transform:scale(.94);transition:opacity .2s,transform .2s,overlay .2s allow-discrete,display .2s allow-discrete}
+dialog:not(#full)[open]{opacity:1;transform:none}
+@starting-style{dialog:not(#full)[open]{opacity:0;transform:scale(.94)}}
+dialog::backdrop{animation:fade .25s}
+#notice p,.line{animation:rise .3s}
+.pop svg{animation:beat .4s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes beat{40%{transform:scale(1.4)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,dialog::backdrop{animation:none!important;transition:none!important}}
+html,body,dialog{overscroll-behavior:none}
+#full{touch-action:none}
+#full>#lyrics{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;white-space:pre-wrap;font-size:20px;line-height:1.7;font-weight:600;padding:20px 0}
+textarea{width:100%;height:130px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;font:inherit;-webkit-user-select:text;user-select:text}
+.grab{width:40px!important;height:4px;border-radius:2px;background:#fff6;margin-bottom:8px!important}
+body{padding-bottom:180px}
+header{justify-content:flex-start;gap:10px}
+header .tabs{margin:0;overflow-x:auto}
+header .tabs button{white-space:nowrap;padding:9px 18px}
+#authBtn{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--hot),var(--cool));color:var(--bg);font-weight:600;flex:none}
+h2{font:600 19px Unbounded,sans-serif;margin:26px 0 12px}
+.tiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:16px}
+.tiles button{justify-content:flex-start;gap:10px;background:var(--panel);border-radius:8px;overflow:hidden;text-align:left;min-width:0;font-weight:600;font-size:13px}
+.tiles .art{width:54px;height:54px;flex:none}
+.tiles .cover{border-radius:0;width:100%;height:100%}
+.tiles b{overflow:hidden;max-height:2.6em}
+.shelf{display:flex;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.card{flex:0 0 42%;max-width:180px;min-width:0;display:block;text-align:left;scroll-snap-align:start;scroll-margin-left:16px}
+.card .art{display:block;width:100%;aspect-ratio:1;margin-bottom:8px}
+.card .cover{display:block;width:100%;height:100%}
+.card b,.card small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card small{color:var(--dim)}
+.card.round{text-align:center}
+.card.round .art,.card.round .cover,.card.round rect{border-radius:50%}
+.card.round .art{overflow:hidden}
+.player{left:8px;right:8px;bottom:calc(68px + env(safe-area-inset-bottom));border:0;border-radius:12px;padding:8px 10px;background:var(--line);max-width:704px;margin:auto;box-shadow:0 8px 24px #0006}
+#mLine{position:absolute;left:10px;right:10px;bottom:0;height:2px;background:var(--text);transform-origin:left;transform:scaleX(0)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:linear-gradient(#1b103000,var(--bg) 35%);padding:10px 0 calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;flex-direction:column;gap:3px;font-size:11px;color:var(--dim)}
+nav button.on{color:var(--text)}
+nav svg{transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+nav .on svg{transform:translateY(-3px) scale(1.15)}
+#loader{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 40%,#3b2066,var(--bg) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:600 24px Unbounded,sans-serif;transition:opacity .5s,visibility .5s}
+#loader.done{opacity:0;visibility:hidden}
+#loader svg{width:110px;height:66px;stroke:none;fill:var(--hot)}
+#loader rect{transform-origin:center;transform-box:fill-box;animation:bars 1s ease-in-out infinite}
+#loader rect:nth-child(even){fill:var(--cool)}
+@keyframes bars{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+#play,#mPlay{position:relative}
+.buffering::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid transparent;border-top-color:var(--cool);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+body.playing .on-air .info b::before{content:"";display:inline-block;width:11px;height:12px;margin-right:6px;background:linear-gradient(currentColor 0 0) 0 100%/3px 40% no-repeat,linear-gradient(currentColor 0 0) 50% 100%/3px 100% no-repeat,linear-gradient(currentColor 0 0) 100% 100%/3px 65% no-repeat;animation:eq .7s ease-in-out infinite alternate}
+@keyframes eq{to{background-size:3px 100%,3px 35%,3px 90%}}
+#full[open] #fCover .cover{animation:zoom .55s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes zoom{from{transform:scale(.7);opacity:0}}
+img.ava{width:18px;height:18px;border-radius:50%;object-fit:cover;vertical-align:-4px;margin-right:6px}
+#authBtn{overflow:hidden;padding:0}
+#authBtn img{width:100%;height:100%;object-fit:cover}
+#pad{display:block;margin:12px auto 0;border-radius:14px;touch-action:none;max-width:100%}
+#brush{flex:1;min-width:80px}
+.plicon{width:40px;height:40px;border-radius:8px;object-fit:cover;vertical-align:middle;margin-right:10px}
+.wrap{overflow-x:clip}
+.pickt{justify-content:flex-start;text-align:left;width:100%;padding:8px 0}
+#albumTracks{max-height:35vh;overflow-y:auto;margin-top:10px}
+#userDlg{width:min(94vw,480px);max-height:88vh;overflow-y:auto}
+.uhead{text-align:center}
+.uhead .art{display:flex;align-items:center;justify-content:center;width:96px;height:96px;margin:0 auto 10px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,var(--hot),var(--cool));color:var(--bg);font:600 32px Unbounded,sans-serif}
+.uhead .art img{width:100%;height:100%;object-fit:cover}
+.uhead b{display:block;font-size:20px}
+.ustats{display:flex;gap:8px;margin:14px 0}
+.ustats span{flex:1;background:var(--panel);border-radius:12px;padding:10px;font-size:12px;color:var(--dim)}
+.ustats b{color:var(--text)}
+#userBox h2{margin:18px 0 6px}
+.utrack{width:100%;justify-content:flex-start;text-align:left;padding:9px 0}
+.empty{color:var(--dim);padding:30px 0}
+</style>
+<!-- НОВЫЙ ГОД: начало стилей (этот блок и скрипт внизу можно заменить на следующий год) -->
+<style id="newyear">
+:root{--bg:#0d1424;--panel:#172035;--line:#27334f;--text:#f5f7fb;--dim:#9aa7c0;--hot:#e9c46a;--cool:#8ec9e8}
+nav{background:linear-gradient(#0d142400,var(--bg) 35%);touch-action:none}
+#garland{position:absolute;left:0;right:0;top:env(safe-area-inset-top);width:100%;height:22px;pointer-events:none;stroke:none}
+.wrap{padding-top:28px}
+.greet{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:14px 18px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.greet b{font:600 17px Unbounded,sans-serif}
+.greet{cursor:pointer}
+#giftDlg{text-align:center}
+#giftDlg>svg{width:84px;height:84px;stroke:none}
+#clock{display:flex;gap:8px;justify-content:center;margin:16px 0}
+#clock span{flex:1;background:var(--panel);border-radius:12px;padding:10px 0;font-size:11px;color:var(--dim)}
+#clock b{display:block;font:600 22px Unbounded,sans-serif;color:var(--text)}
+#giftDlg .btn{width:100%}
+.greet small{display:block;color:var(--dim)}
+.greet span{font:600 26px Unbounded,sans-serif;color:var(--hot)}
+#drift{position:fixed;left:0;bottom:0;width:100%;height:96px;z-index:35;pointer-events:none}
+.flake{position:fixed;top:-8px;z-index:30;pointer-events:none;border-radius:50%;background:#fff;opacity:.5;animation:snow linear infinite}
+@keyframes snow{to{transform:translate(18px,105vh)}}
+@media (prefers-reduced-motion:reduce){.flake{display:none}}
+</style>
+<!-- НОВЫЙ ГОД: конец стилей -->
+</head>
+<body>
+<div id="loader" role="status" aria-label="Загрузка"><svg viewBox="0 0 100 60"><rect x="8" y="8" width="9" height="44" rx="4.5" style="animation-delay:-0.56s"/><rect x="27" y="8" width="9" height="44" rx="4.5" style="animation-delay:-0.42s"/><rect x="46" y="8" width="9" height="44" rx="4.5" style="animation-delay:-0.28s"/><rect x="65" y="8" width="9" height="44" rx="4.5" style="animation-delay:-0.14s"/><rect x="84" y="8" width="9" height="44" rx="4.5" style="animation-delay:-0.00s"/></svg><b>Chorus</b></div>
+<div class="wrap">
+  <header>
+    <button id="authBtn" aria-label="Аккаунт"></button>
+    <div class="tabs">
+      <button data-tab="all" class="on">Все</button>
+      <button data-tab="liked">Любимые</button>
+      <button data-tab="pl">Плейлисты</button>
+    </div>
+  </header>
+  <div id="notice"></div>
+  <button class="ghost" id="modBtn" hidden style="margin-top:10px">Модерация</button>
+  <input type="search" id="search" placeholder="Трек или исполнитель" hidden>
+  <div id="home"></div>
+  <h2 id="listTitle">Все треки</h2>
+  <div id="list"></div>
+</div>
+
+<div class="player" id="mini" hidden>
+  <button id="openFull" aria-label="Открыть плеер"><span id="mCover"></span><span class="info"><b id="mTitle"></b><span id="mArtist"></span></span></button>
+  <button id="mPlay" aria-label="Играть"></button>
+  <i id="mLine"></i>
+</div>
+
+<nav><button data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>Главная</span></button><button data-nav="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5"/></svg><span>Поиск</span></button><button data-nav="lib"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M10 4v16M15 4l5 16"/></svg><span>Медиатека</span></button><button data-nav="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Создать</span></button></nav>
+
+<dialog id="full" tabindex="-1" autofocus>
+  <div class="grab"></div>
+  <div class="top"><button id="collapse" aria-label="Свернуть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><div><small id="fromLabel"></small><b id="fromName"></b></div><button id="fMore" aria-label="Еще"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:3.5"><path d="M12 5h.01M12 12h.01M12 19h.01"/></svg></button></div>
+  <div id="fCover"></div>
+  <div id="lyrics" hidden></div>
+  <div class="meta"><div class="info"><b id="nowTitle"></b><span id="nowArtist"></span></div><button id="fLike" aria-label="Нравится"></button></div>
+  <input type="range" id="seek" value="0" max="1000" aria-label="Позиция">
+  <div class="time"><span id="cur">0:00</span><span id="dur">-0:00</span></div>
+  <div class="controls">
+    <button id="shuffle" aria-label="Перемешать"></button>
+    <button id="prev" aria-label="Назад"></button>
+    <button id="play" aria-label="Играть"></button>
+    <button id="next" aria-label="Вперед"></button>
+    <button id="timer" aria-label="Таймер сна"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6a8 8 0 100 16 8 8 0 000-16zM12 10v4M9 2h6"/></svg></button>
+  </div>
+  <div class="controls"><button id="repeat" aria-label="Повтор трека"></button><span id="hint"></span>
+    <button id="words" aria-label="Текст песни"><svg viewBox="0 0 24 24"><path d="M5 4h14v12H9l-4 4zM9 8h6M9 12h4"/></svg></button>
+    <button id="share" aria-label="Поделиться"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 3a3 3 0 100 6 3 3 0 000-6zM6 9a3 3 0 100 6 3 3 0 000-6zM18 15a3 3 0 100 6 3 3 0 000-6zM8.600 10.500l6.800-3M8.600 13.500l6.800 3"/></svg></button>
+    <button id="queue" aria-label="Очередь"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  </div>
+</dialog>
+
+<dialog id="textDlg"><b>Текст песни</b><textarea id="lyricsEdit" maxlength="10000"></textarea><div class="row"><button class="btn" id="textSave">Сохранить</button><button class="ghost" data-close>Закрыть</button></div></dialog>
+<dialog id="profDlg"><b id="profTitle"></b>
+  <input type="text" id="nick" maxlength="30" placeholder="Никнейм">
+  <input type="url" id="avaUrl" maxlength="500" placeholder="Ссылка на аватарку (https://)">
+  <div id="profMsg" style="color:var(--cool);min-height:20px;margin-top:8px"></div>
+  <div class="row"><button class="btn" id="profSave">Сохранить</button><button class="ghost" data-close>Закрыть</button></div></dialog>
+<dialog id="iconDlg"><b>Обложка плейлиста</b>
+  <canvas id="pad" width="240" height="240"></canvas>
+  <div class="row"><input type="color" id="ink" value="#ffb457" aria-label="Цвет"><input type="range" id="brush" min="3" max="36" value="10" aria-label="Толщина"><button class="ghost" id="padClear">Очистить</button></div>
+  <input type="url" id="iconUrl" placeholder="Или ссылка на картинку (https://)">
+  <div class="row"><button class="btn" id="iconSave">Сохранить</button><button class="ghost" id="iconRemove">Убрать обложку</button><button class="ghost" data-close>Закрыть</button></div></dialog>
+<dialog id="albumDlg"><b>Альбом</b>
+  <input type="text" id="albumName" maxlength="80" placeholder="Название альбома">
+  <input type="text" id="albumArtist" maxlength="80" placeholder="Исполнитель">
+  <input type="url" id="albumCover" placeholder="Ссылка на обложку (https://)">
+  <input type="text" id="albumFind" placeholder="Найти песню">
+  <div id="albumTracks"></div>
+  <div class="row"><button class="btn" id="albumSave">Сохранить</button><button class="ghost" id="albumDelete">Удалить</button><button class="ghost" data-close>Закрыть</button></div></dialog>
+<dialog id="userDlg"><div id="userBox"></div><div class="row"><button class="ghost" data-close>Закрыть</button></div></dialog>
+<dialog id="menuDlg"><b id="menuTitle"></b><div id="menu"></div><div class="row"><button class="ghost" data-close>Закрыть</button></div></dialog>
+
+<dialog id="pickDlg"><b>Добавить в плейлист</b><div id="pick"></div><div class="row"><button class="ghost" data-close>Закрыть</button></div></dialog>
+<dialog id="modDlg"><b>Модерация</b>
+  <input type="text" id="warnText" maxlength="200" placeholder="Текст предупреждения">
+  <button class="btn" id="addBtn" hidden style="margin-top:10px">Добавить трек</button>
+  <button class="ghost" id="newAlbum" hidden style="margin-top:10px">Новый альбом</button>
+  <div id="mod"></div><div class="row"><button class="ghost" data-close>Закрыть</button></div></dialog>
+
+<dialog id="authDlg">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M7 6v12M12 3v18M17 7v10M21 10v4"/></svg>
+  <h1>Chorus</h1>
+  <div class="seg"><button id="mIn" class="on">Вход</button><button id="mUp">Регистрация</button></div>
+  <form id="authForm">
+    <input type="email" id="email" placeholder="Почта" autocomplete="email" required>
+    <div class="field">
+      <input type="password" id="pass" placeholder="Пароль (от 6 символов)" minlength="6" required style="padding-right:46px">
+      <button type="button" id="eye" aria-label="Показать пароль"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z"/></svg></button>
+    </div>
+    <div id="authMsg"></div>
+    <button class="btn" id="go">Войти</button>
+  </form>
+  <button class="link" id="reset">Забыли пароль?</button>
+  <button class="link" data-close>Закрыть</button>
+</dialog>
+
+<dialog id="upDlg">
+  <b>Новый трек</b>
+  <input type="url" id="link" placeholder="Прямая ссылка на mp3 (https://)">
+  <input type="url" id="coverUrl" placeholder="Ссылка на обложку PNG (не обязательно)">
+  <input type="text" id="title" maxlength="80" placeholder="Название">
+  <input type="text" id="artist" maxlength="80" placeholder="Исполнитель">
+  <textarea id="lyricsNew" maxlength="10000" placeholder="Текст песни (не обязательно)"></textarea>
+  <div id="msg"></div>
+  <div class="row">
+    <button class="btn" id="send">Опубликовать</button>
+    <button class="ghost" data-close>Закрыть</button>
+  </div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.js"></script>
+<script>
+// ===== ВСТАВЬТЕ СВОИ ДАННЫЕ =====
+const firebaseConfig = {
+  apiKey: "AIzaSyDmzRW12tpMmgpohuA7j4AZN30nAkJiVZE",
+  authDomain: "chorus-4f32d.firebaseapp.com",
+  databaseURL: "https://chorus-4f32d-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "chorus-4f32d",
+  storageBucket: "chorus-4f32d.firebasestorage.app",
+  messagingSenderId: "957505318885",
+  appId: "1:957505318885:web:c25607b51d937a2ad1490c"
+};
+// ================================
+
+const $ = id => document.getElementById(id);
+const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const I = {
+  play: "M7 4l13 8-13 8z", pause: "M8 5v14M16 5v14",
+  prev: "M19 5L9 12l10 7zM5 5v14", next: "M5 5l10 7-10 7zM19 5v14",
+  shuffle: "M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3",
+  repeat: "M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3",
+  heart: "M12 20S3 14.5 3 8.5A4.5 4.5 0 0112 6a4.5 4.5 0 019 2.500C21 14.5 12 20 12 20z",
+  trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"
+};
+["shuffle","prev","play","next","repeat"].forEach(k => $(k).innerHTML = icon(I[k]));
+
+const audio = new Audio();
+let tracks = [], likes = {}, tab = "all", current = null, user = null;
+const OWNER = "artemkim219@gmail.com";
+let playlists = [], openPl = null, profiles = {}, badges = {}, bans = {}, mods = {}, reports = {}, warns = {};
+let owner = false, staff = false, canAdd = false, banned = false, userRefs = [];
+let shuffle = false, repeat = false, db, auth, likesRef;
+
+function cover(seed) {
+  let h = 0;
+  for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const a = h % 360, y = 14 + h % 20;
+  return `<span class="cover"><svg viewBox="0 0 48 48" style="stroke:none">
+    <rect width="48" height="48" rx="8" fill="hsl(${a} 60% 45%)"/>
+    <path d="M0 ${y}Q12 ${y-12} 24 ${y}T48 ${y}V48H0Z" fill="hsl(${(a+50)%360} 70% 62%)"/>
+    <path d="M0 ${y+12}Q12 ${y+22} 24 ${y+12}T48 ${y+12}V48H0Z" fill="hsl(${(a+100)%360} 55% 30%)"/>
+  </svg></span>`;
+}
+
+let albums = [];
+function visible() {
+  const items = filtered();
+  if (tab === "pl" && openPl?.album) items.sort((a, b) => openPl.items[a.id] - openPl.items[b.id]);
+  return items;
+}
+function openAlbum(a) { go("pl"); openPl = a; render(); animateList(); }
+function editAlbum(a) {
+  let picked = a ? Object.keys(a.items || {}).sort((x, y) => a.items[x] - a.items[y]) : [];
+  $("albumName").value = a?.name || "";
+  $("albumArtist").value = a?.artist || "";
+  $("albumCover").value = a?.icon || "";
+  $("albumFind").value = "";
+  const paint = () => {
+    const box = $("albumTracks"), q = $("albumFind").value.trim().toLowerCase();
+    box.innerHTML = "";
+    tracks.filter(t => (t.title + " " + t.artist).toLowerCase().includes(q)).forEach(t => {
+      const n = picked.indexOf(t.id);
+      btn(box, `${n < 0 ? "+" : n + 1 + "."} ${t.title} — ${t.artist}`, () => {
+        n < 0 ? picked.push(t.id) : picked.splice(n, 1);
+        paint();
+      }, "pickt" + (n < 0 ? "" : " active"));
+    });
+  };
+  $("albumFind").oninput = paint;
+  paint();
+  $("albumDelete").hidden = !a;
+  $("albumDelete").onclick = () => confirmDelete(a);
+  $("albumSave").onclick = () => {
+    const name = $("albumName").value.trim(), artist = $("albumArtist").value.trim(), cover = $("albumCover").value.trim();
+    if (!name || !artist || !picked.length) return alert("Нужны название, исполнитель и хотя бы одна песня.");
+    if (cover && !cover.startsWith("https://")) return alert("Ссылка должна начинаться с https://");
+    const data = { name, artist, items: Object.fromEntries(picked.map((id, i) => [id, i + 1])) };
+    if (cover) data.cover = cover;
+    (a ? db.ref("albums/" + a.id).set(data) : db.ref("albums").push(data))
+      .then(() => $("albumDlg").close(), () => alert("База отклонила запись."));
+  };
+  $("albumDlg").showModal();
+}
+let armed = null;
+function confirmDelete(a) {
+  if (armed !== a.id) { armed = a.id; $("albumDelete").textContent = "Нажмите еще раз"; setTimeout(() => { armed = null; $("albumDelete").textContent = "Удалить"; }, 3000); return; }
+  db.ref("albums/" + a.id).remove().then(() => $("albumDlg").close(), () => alert("База отклонила запись."));
+}
+function filtered() {
+  const q = $("search").value.trim().toLowerCase();
+  return tracks.filter(t =>
+    (!t.blocked || staff) &&
+    (tab !== "pl" || openPl?.items?.[t.id]) &&
+    (tab !== "liked" || likes[t.id]) &&
+    (tab !== "mine" || (user && t.uid === user.uid)) &&
+    (t.title + " " + t.artist).toLowerCase().includes(q));
+}
+
+function btn(parent, label, fn, cls = "mini", d) {
+  const b = document.createElement("button");
+  d ? (b.innerHTML = icon(d), b.ariaLabel = b.title = label) : b.textContent = label;
+  b.className = cls; b.onclick = fn; parent.append(b);
+  return b;
+}
+function line(parent, text) {
+  const el = document.createElement("div"), b = document.createElement("b");
+  el.className = "line"; b.textContent = text; el.append(b); parent.append(el);
+  return el;
+}
+const toggle = (path, on) => db.ref(path).set(on ? null : true);
+function report(type, target) {
+  if (!user) return $("authDlg").showModal();
+  db.ref("reports").push({ type, target, uid: user.uid, time: Date.now() })
+    .then(() => alert("Жалоба отправлена."), () => alert("Не удалось отправить."));
+}
+
+// длительность треков
+let lengths = {}, probing = false;
+try { lengths = JSON.parse(localStorage.getItem("lengths")) || {}; } catch (e) {}
+const lengthOf = t => t.duration || lengths[t.url];
+function probeLengths(items) {
+  const t = items.find(x => !lengthOf(x) && lengths[x.url] !== 0);
+  if (probing || !t) return;
+  probing = true;
+  const a = new Audio();
+  const done = sec => {
+    clearTimeout(limit);
+    a.onloadedmetadata = a.onerror = null;
+    lengths[t.url] = sec;
+    if (sec) try { localStorage.setItem("lengths", JSON.stringify(lengths)); } catch (e) {}
+    probing = false;
+    render();
+    probeLengths(items);
+  };
+  const limit = setTimeout(() => done(0), 10000);
+  a.preload = "metadata";
+  a.onloadedmetadata = () => done(isFinite(a.duration) ? Math.round(a.duration) : 0);
+  a.onerror = () => done(0);
+  a.src = t.url;
+}
+function summary(p) {
+  const items = tracks.filter(t => !t.blocked && p.items?.[t.id]);
+  probeLengths(items);
+  const sec = items.reduce((sum, t) => sum + (lengthOf(t) || 0), 0);
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60);
+  const time = h ? `${h} ч ${m} мин` : m ? `${m} мин ${sec % 60} с` : `${sec} с`;
+  return `Треков: ${items.length} · ${time}${items.some(t => !lengthOf(t)) ? " (не все посчитаны)" : ""}`;
+}
+
+// обложка плейлиста
+const pad = $("pad"), ctx = pad.getContext("2d");
+let pen = null, drawn = false;
+function clearPad() { ctx.fillStyle = "#27193f"; ctx.fillRect(0, 0, 240, 240); drawn = false; }
+const point = e => {
+  const r = pad.getBoundingClientRect();
+  return [(e.clientX - r.left) * 240 / r.width, (e.clientY - r.top) * 240 / r.height];
+};
+function stroke(to) {
+  ctx.strokeStyle = $("ink").value; ctx.lineWidth = $("brush").value; ctx.lineCap = ctx.lineJoin = "round";
+  ctx.beginPath(); ctx.moveTo(...pen); ctx.lineTo(...to); ctx.stroke();
+  pen = to; drawn = true;
+}
+pad.onpointerdown = e => { pad.setPointerCapture(e.pointerId); pen = point(e); stroke(pen); };
+pad.onpointermove = e => pen && stroke(point(e));
+pad.onpointerup = pad.onpointercancel = () => pen = null;
+$("padClear").onclick = () => { clearPad(); drawn = true; };
+function drawnIcon() {
+  const small = document.createElement("canvas");
+  small.width = small.height = 96;
+  small.getContext("2d").drawImage(pad, 0, 0, 96, 96);
+  for (const quality of [0.8, 0.5, 0.3]) {
+    const data = small.toDataURL("image/webp", quality);
+    if (data.length <= 12000) return data;
+  }
+  return null;
+}
+function editIcon(p) {
+  clearPad();
+  $("iconUrl").value = p.icon?.startsWith("https://") ? p.icon : "";
+  if (p.icon?.startsWith("data:")) {
+    const old = new Image();
+    old.onload = () => ctx.drawImage(old, 0, 0, 240, 240);
+    old.src = p.icon;
+  }
+  const save = value => db.ref(`playlists/${p.id}/icon`).set(value)
+    .then(() => $("iconDlg").close(), () => alert("База отклонила запись."));
+  $("iconSave").onclick = () => {
+    const url = $("iconUrl").value.trim();
+    if (url && !url.startsWith("https://")) return alert("Ссылка должна начинаться с https://");
+    const value = drawn ? drawnIcon() : url;
+    if (drawn && !value) return alert("Рисунок слишком сложный, упростите его.");
+    value ? save(value) : $("iconDlg").close();
+  };
+  $("iconRemove").onclick = () => save(null);
+  $("iconDlg").showModal();
+}
+function playlistIcon(el, p) {
+  if (!p.icon) return;
+  const img = picture(p.icon);
+  img.className = "plicon";
+  el.querySelector("b").prepend(img);
+}
+
+function renderPlaylists(list) {
+  list.innerHTML = "";
+  if (user && !banned) {
+    const name = document.createElement("input");
+    name.type = "text"; name.maxLength = 60; name.placeholder = "Название нового плейлиста";
+    list.append(name);
+    btn(list, "Создать плейлист", () => name.value.trim() && db.ref("playlists").push({ name: name.value.trim(), uid: user.uid }));
+  }
+  playlists.filter(p => (!p.blocked || staff) && p.name.toLowerCase().includes($("search").value.trim().toLowerCase())).forEach(p => {
+    const el = line(list, p.name + (p.blocked ? " (заблокирован)" : ""));
+    playlistIcon(el, p);
+    const info = document.createElement("small");
+    info.textContent = summary(p); info.style.cssText = "flex:1 1 100%;color:var(--dim)";
+    el.append(info);
+    if (staff || (user && p.uid === user.uid && !p.blocked)) btn(el, "Обложка", () => editIcon(p));
+    btn(el, "Открыть", () => { openPl = p; render(); animateList(); });
+    btn(el, "Пожаловаться", () => report("playlist", p.id));
+    if (staff) btn(el, p.blocked ? "Разблокировать" : "Заблокировать", () => toggle(`playlists/${p.id}/blocked`, p.blocked));
+    if (staff || (user && p.uid === user.uid && !p.blocked)) btn(el, "Удалить", () => db.ref("playlists/" + p.id).remove());
+  });
+}
+
+function pickPlaylist(t) {
+  if (!user) return $("authDlg").showModal();
+  const box = $("pick"), mine = playlists.filter(p => p.uid === user.uid && !p.blocked);
+  box.innerHTML = mine.length ? "" : '<p class="empty">Сначала создайте плейлист.</p>';
+  mine.forEach(p => btn(line(box, p.name), p.items?.[t.id] ? "Убрать" : "Добавить", () => {
+    toggle(`playlists/${p.id}/items/${t.id}`, p.items?.[t.id]); $("pickDlg").close();
+  }));
+  $("pickDlg").showModal();
+}
+
+function renderMod() {
+  const box = $("mod");
+  box.innerHTML = "";
+  if (!staff) return;
+  Object.entries(reports).forEach(([id, r]) => {
+    const item = (r.type === "track" ? tracks : playlists).find(x => x.id === r.target);
+    const el = line(box, "Жалоба: " + (item ? item.title || item.name : "уже удалено"));
+    if (item) btn(el, item.blocked ? "Разблокировать" : "Заблокировать", () => toggle(`${r.type}s/${item.id}/blocked`, item.blocked));
+    btn(el, "Закрыть жалобу", () => db.ref("reports/" + id).remove());
+  });
+  Object.entries(profiles).forEach(([id, p]) => {
+    const el = line(box, (p.name || "Без ника") + (gifts[id]?.ny2027 ? " · Новый год 2027" : "") + (bans[id] ? " (забанен)" : "") + ` · предупреждений: ${Object.keys(warns[id] || {}).length}`);
+    if (canAdd) btn(el, "Изменить ник", () => editProfile(id));
+    btn(el, badges[id] ? "Снять галочку" : "Дать галочку", () => toggle("badges/" + id, badges[id]));
+    if (id === user.uid) return;
+    btn(el, bans[id] ? "Разбанить" : "Забанить", () => toggle("bans/" + id, bans[id]));
+    btn(el, "Предупредить", () => {
+      const text = $("warnText").value.trim();
+      if (!text) return alert("Введите текст предупреждения вверху окна.");
+      db.ref("warns/" + id).push({ text, time: Date.now() }).then(() => $("warnText").value = "");
+    });
+    if (warns[id]) btn(el, "Снять предупреждения", () => db.ref("warns/" + id).remove());
+    if (owner) {
+      const role = (n, label) => btn(el, mods[id] === n ? "Снять: " + label : "Назначить: " + label,
+        () => db.ref("mods/" + id).set(mods[id] === n ? null : n));
+      role(1, "модератор"); role(2, "главный модератор");
+    }
+  });
+}
+
+function refresh() {
+  staff = owner || !!(user && mods[user.uid] && !bans[user.uid]);
+  banned = !owner && !!(user && bans[user.uid]);
+  $("modBtn").hidden = !staff;
+  canAdd = owner || !!(staff && mods[user.uid] === 2);
+  $("addBtn").hidden = $("newAlbum").hidden = !canAdd;
+  if (!canAdd) $("albumDlg").close();
+  if (!staff) $("modDlg").close();
+  if (!canAdd) $("upDlg").close();
+  const n = $("notice");
+  n.innerHTML = "";
+  const note = text => { const e = document.createElement("p"); e.textContent = text; n.append(e); };
+  if (banned) note("Ваш аккаунт заблокирован.");
+  if (user && !user.emailVerified) note("Подтвердите почту по ссылке из письма, затем войдите заново.");
+  if (user) Object.values(warns[user.uid] || {}).forEach(w => note("Предупреждение: " + w.text));
+  render(); renderMod();
+}
+
+function watchUser(u) {
+  userRefs.forEach(r => r.off()); userRefs = [];
+  mods = {}; bans = {}; warns = {}; reports = {};
+  owner = !!u && u.email === OWNER && u.emailVerified;
+  if (!u) return refresh();
+  db.ref(`profiles/${u.uid}/joined`).set(true).catch(() => {});
+  const watch = (path, fn) => {
+    const r = db.ref(path); userRefs.push(r);
+    r.on("value", s => { fn(s.val()); refresh(); }, () => {});
+  };
+  let full = false;
+  const watchStaff = () => {
+    if (full) return;
+    full = true;
+    watch("bans", v => bans = v || {});
+    watch("warns", v => warns = v || {});
+    watch("reports", v => reports = v || {});
+  };
+  if (owner) { watch("mods", v => mods = v || {}); watchStaff(); return; }
+  watch("bans/" + u.uid, v => bans[u.uid] = v);
+  watch("warns/" + u.uid, v => warns[u.uid] = v);
+  watch("mods/" + u.uid, v => { mods[u.uid] = v; if (v) watchStaff(); });
+}
+
+const CHECK = '<svg class="verified" viewBox="0 0 24 24" aria-label="Проверено"><circle cx="12" cy="12" r="10" style="stroke:none"/><path d="M7.5 12.5l3 3 6-6"/></svg>';
+let nicks = {};
+const nickKey = name => String(name || "").trim().replace(/\s+/g, " ").toLowerCase();
+const nickOwner = key => Object.prototype.hasOwnProperty.call(nicks, key) ? nicks[key] : null;
+const artistAvatar = artist => profiles[nickOwner(nickKey(artist))]?.avatar;
+function picture(src) {
+  const img = new Image();
+  img.alt = ""; img.src = src;
+  img.onerror = () => img.remove();
+  return img;
+}
+function editProfile(uid) {
+  const p = profiles[uid] || {};
+  $("profTitle").textContent = uid === user.uid ? "Мой профиль" : "Профиль пользователя";
+  $("nick").value = p.name || "";
+  $("avaUrl").value = p.avatar || "";
+  $("profMsg").textContent = "";
+  $("profSave").onclick = () => {
+    const name = $("nick").value.trim().replace(/\s+/g, " "), avatar = $("avaUrl").value.trim();
+    const say = text => $("profMsg").textContent = text;
+    if (!/^[\p{L}\p{N} _-]{2,30}$/u.test(name)) return say("Ник: 2–30 символов, буквы, цифры, пробел, _ и -");
+    if (avatar && !avatar.startsWith("https://")) return say("Ссылка должна начинаться с https://");
+    const key = nickKey(name), old = nickKey(profiles[uid]?.name);
+    if (nickOwner(key) && nickOwner(key) !== uid) return say("Этот ник уже занят.");
+    const changes = { [`profiles/${uid}/name`]: name, [`profiles/${uid}/avatar`]: avatar || null, [`nicks/${key}`]: uid };
+    if (old && old !== key && nickOwner(old) === uid) changes[`nicks/${old}`] = null;
+    db.ref().update(changes).then(() => $("profDlg").close(), () => say("Не удалось сохранить. Возможно, ник уже заняли."));
+  };
+  $("profDlg").showModal();
+}
+let gifts = {};
+const NY_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 22"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#e9b93f"/><stop offset="1" stop-color="#b9811c"/></linearGradient></defs><rect x=".5" y=".5" width="107" height="21" rx="10.5" fill="url(#g)" stroke="#fff3c4"/><text x="54" y="15" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#4a2f00" textLength="88">Новый год 2027</text></svg>';
+const NY_BADGE = `<img alt="Новый год 2027" src="data:image/svg+xml,${encodeURIComponent(NY_SVG)}" style="height:18px;width:auto;vertical-align:-4px;margin-left:6px">`;
+function artistLine(el, t) {
+  el.textContent = t.artist + (t.blocked ? " · заблокирован" : "");
+  el.insertAdjacentHTML("beforeend", CHECK);
+  if (gifts[nickOwner(nickKey(t.artist))]?.ny2027) el.insertAdjacentHTML("beforeend", NY_BADGE);
+  const src = artistAvatar(t.artist);
+  if (src) { const img = picture(src); img.className = "ava"; el.prepend(img); }
+}
+function artwork(box, t) {
+  box.innerHTML = cover(t.title + t.artist);
+  box.dataset.key = t.cover || "";
+  if (!t.cover) return;
+  const img = new Image();
+  img.className = "cover"; img.alt = "";
+  img.onload = () => { if (box.dataset.key === t.cover) box.replaceChildren(img); };
+  img.src = t.cover;
+}
+function like(t) {
+  if (!user) return $("authDlg").showModal();
+  popId = t.id;
+  likesRef.child(t.id).set(likes[t.id] ? null : true);
+  if (current?.id === t.id && !calm.matches) $("fLike").animate([{ transform: "scale(1.4)" }, { transform: "scale(1)" }], 350);
+}
+function openMenu(t) {
+  const box = $("menu");
+  box.innerHTML = "";
+  $("menuTitle").textContent = t.title;
+  const item = (label, fn) => btn(box, label, () => { $("menuDlg").close(); fn(); }, "");
+  item("Добавить в плейлист", () => pickPlaylist(t));
+  item("Пожаловаться", () => report("track", t.id));
+  const author = nickOwner(nickKey(t.artist));
+  if (author && profilesOpen()) item("Профиль исполнителя", () => openProfile(author));
+  if (canAdd) item("Заменить ссылку на mp3", () => {
+    const url = (prompt("Новая прямая ссылка на mp3", t.url) || "").trim();
+    if (!url || url === t.url) return;
+    if (!url.startsWith("https://")) return toast("Ссылка должна начинаться с https://");
+    db.ref(`tracks/${t.id}/url`).set(url).then(() => toast("Ссылка заменена"), () => toast("База отклонила запись"));
+  });
+  if (canAdd) item("Изменить текст песни", () => {
+    $("lyricsEdit").value = t.lyrics || "";
+    $("textSave").onclick = () => db.ref(`tracks/${t.id}/lyrics`).set($("lyricsEdit").value.trim() || null)
+      .then(() => $("textDlg").close(), () => alert("База отклонила запись."));
+    $("textDlg").showModal();
+  });
+  if (staff) {
+    item(t.blocked ? "Разблокировать" : "Заблокировать", () => toggle(`tracks/${t.id}/blocked`, t.blocked));
+    item("Удалить", () => db.ref("tracks/" + t.id).remove());
+  }
+  $("menuDlg").showModal();
+}
+function updateFull() {
+  if (!current) return;
+  current = tracks.find(t => t.id === current.id) || current;
+  artistLine($("nowArtist"), current);
+  artistLine($("mArtist"), current);
+  $("fLike").innerHTML = icon(I.heart);
+  $("fLike").classList.toggle("liked", !!likes[current.id]);
+  const words = current.lyrics || "Текст для этой песни пока не добавлен.";
+  if ($("lyrics").textContent !== words) $("lyrics").textContent = words;
+}
+
+let recent = [], homeKey = "", animateHome = true;
+try { recent = JSON.parse(localStorage.getItem("recent")) || []; } catch (e) {}
+
+function renderHome() {
+  const box = $("home"), show = tab === "all" && $("search").hidden;
+  box.hidden = !show;
+  $("list").hidden = false;
+  $("listTitle").hidden = !show;
+  if (!show) return;
+  const live = tracks.filter(t => !t.blocked);
+  const pick = ids => ids.map(id => live.find(t => t.id === id)).filter(Boolean);
+  const lists = playlists.filter(p => !p.blocked).slice(0, 5);
+  const liked = live.filter(t => likes[t.id]);
+  const key = JSON.stringify([profilesOpen(), live.map(t => [t.id, t.title, t.artist, t.cover]), lists.map(p => [p.id, p.name, p.items, p.icon]), albums, recent, Object.keys(likes)]);
+  if (key === homeKey) return;
+  homeKey = key;
+  const positions = {};
+  box.querySelectorAll(".shelf").forEach(row => positions[row.dataset.title] = row.scrollLeft);
+  box.innerHTML = "";
+  const add = (parent, cls, t, title, sub, fn) => {
+    const b = btn(parent, "", fn, cls), art = document.createElement("span"), name = document.createElement("b");
+    art.className = "art"; name.textContent = title;
+    artwork(art, t);
+    b.append(art, name);
+    if (sub) { const small = document.createElement("small"); small.textContent = sub; b.append(small); }
+  };
+  const block = (cls, title) => {
+    if (title) { const h = document.createElement("h2"); h.textContent = title; box.append(h); }
+    const el = document.createElement("div"); el.className = cls; el.dataset.title = title || ""; box.append(el);
+    return el;
+  };
+  const tiles = block("tiles");
+  if (liked.length) add(tiles, "", liked[0], "Любимые", "", () => go("liked"));
+  lists.forEach(p => add(tiles, "", p.icon ? { title: p.name, artist: "", cover: p.icon } : live.find(t => p.items?.[t.id]) || { title: p.name, artist: "" }, p.name, "", () => { go("pl"); openPl = p; render(); animateList(); }));
+  const shelf = (title, items) => {
+    if (!items.length) return;
+    const row = block("shelf", title);
+    items.slice(0, 12).forEach(t => add(row, "card", t, t.title, t.artist, () => tapTrack(t)));
+  };
+  shelf("Слушаем дальше?", pick(recent));
+  if (albums.length) {
+    const row = block("shelf", "Альбомы");
+    albums.forEach(a => add(row, "card", { title: a.name, artist: a.artist, cover: a.icon || live.find(t => a.items?.[t.id])?.cover }, a.name, a.artist, () => openAlbum(a)));
+  }
+  shelf("Новинки", live);
+  const people = profilesOpen() ? Object.entries(profiles).filter(([, p]) => p.name) : [];
+  if (people.length) {
+    const row = block("shelf", "Профили");
+    people.slice(0, 30).forEach(([uid, p]) => add(row, "card round", { title: p.name, artist: "", cover: p.avatar }, p.name, "", () => openProfile(uid)));
+  }
+  shelf("Вам нравится", liked);
+  const artists = [...new Map(live.map(t => [t.artist, t])).values()];
+  if (artists.length) {
+    const row = block("shelf", "Исполнители");
+    artists.slice(0, 12).forEach(t => add(row, "card round", { ...t, cover: artistAvatar(t.artist) || t.cover }, t.artist, "", () => { go("search"); $("search").value = t.artist; render(); animateList(); }));
+  }
+  box.querySelectorAll(".shelf").forEach(row => row.scrollLeft = positions[row.dataset.title] || 0);
+  if (loaded && animateHome) { animateHome = false; [...box.children].forEach((el, i) => appear(el, 24, i * 45)); }
+}
+
+function go(name) {
+  tab = name === "search" ? "all" : name;
+  openPl = null; homeKey = ""; animateHome = true;
+  $("search").hidden = name !== "search";
+  $("search").value = "";
+  document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", name !== "search" && x.dataset.tab === tab));
+  const nav = name === "all" ? "home" : name === "search" ? "search" : "lib";
+  document.querySelectorAll("[data-nav]").forEach(x => x.classList.toggle("on", x.dataset.nav === nav));
+  render(); animateList();
+  scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" });
+}
+
+// профили (открываются для всех с 2027 года)
+let skew = 0, viewing = null;
+const profilesOpen = () => owner || Date.now() + skew >= new Date(2027, 0, 1).getTime();
+function openProfile(uid) {
+  if (!profilesOpen()) return toast("Профили откроются в 2027 году");
+  viewing = uid;
+  const box = $("userBox"), p = profiles[uid] || {}, own = !!user && user.uid === uid;
+  const make = (tag, cls, text, parent = box) => {
+    const el = document.createElement(tag);
+    el.className = cls; el.textContent = text; parent.append(el);
+    return el;
+  };
+  box.innerHTML = "";
+  const head = make("div", "uhead", "");
+  const art = make("span", "art", (p.name || "?")[0].toUpperCase(), head);
+  if (p.avatar) { const img = picture(p.avatar); img.onload = () => art.replaceChildren(img); }
+  const name = make("b", "", p.name || "Без ника", head);
+  if (gifts[uid]?.ny2027) name.insertAdjacentHTML("beforeend", NY_BADGE);
+  const mine = p.name && nickOwner(nickKey(p.name)) === uid
+    ? tracks.filter(t => !t.blocked && nickKey(t.artist) === nickKey(p.name)) : [];
+  const stats = make("div", "ustats", "");
+  [["Прослушиваний", p.listened || 0], ["Своих песен", mine.length]].forEach(([label, n]) => {
+    const cell = make("span", "", label, stats);
+    make("b", "", " " + n, cell);
+  });
+  if (own) {
+    btn(box, "Редактировать", () => { $("userDlg").close(); editProfile(uid); });
+    btn(box, p.privateLikes ? "Любимые скрыты от всех" : "Любимые видны всем", () =>
+      db.ref(`profiles/${uid}/privateLikes`).set(!p.privateLikes).catch(() => toast("Не удалось сохранить")));
+  }
+  const section = (title, items) => {
+    make("h2", "", title);
+    items.forEach(t => btn(box, `${t.title} — ${t.artist}`, () => { $("userDlg").close(); start(t); openPlayer(); }, "utrack"));
+    if (!items.length) make("p", "empty", "Пока пусто");
+  };
+  if (mine.length) section("Песни", mine);
+  const lists = playlists.filter(l => l.uid === uid && !l.blocked);
+  if (lists.length) {
+    make("h2", "", "Плейлисты");
+    lists.forEach(l => btn(box, l.name, () => { $("userDlg").close(); go("pl"); openPl = l; render(); }, "utrack"));
+  }
+  const showLiked = ids => {
+    if (viewing !== uid || box.querySelector(".liked-title")) return;
+    section("Любимые", tracks.filter(t => !t.blocked && ids[t.id]));
+    box.lastElementChild?.classList.add("liked-end");
+    [...box.querySelectorAll("h2")].pop().classList.add("liked-title");
+  };
+  if (own) showLiked(likes);
+  else if (p.privateLikes) make("p", "empty", "Любимые песни скрыты");
+  else db.ref("likes/" + uid).once("value").then(v => showLiked(v.val() || {}), () => make("p", "empty", "Любимые песни недоступны"));
+  if (!$("userDlg").open) $("userDlg").showModal();
+}
+function syncListened() {
+  if (!user) return;
+  const uid = user.uid;
+  db.ref("stats/" + uid).once("value").then(v => {
+    let total = 0;
+    Object.values(v.val() || {}).forEach(year => Object.values(year).forEach(t => total += t.plays || 0));
+    return db.ref(`profiles/${uid}/listened`).set(total);
+  }).catch(() => {});
+}
+
+function render() {
+  updateFull();
+  renderHome();
+  const list = $("list"), items = visible();
+  if (tab === "pl" && !openPl) return renderPlaylists(list);
+  list.innerHTML = items.length ? "" : '<p class="empty">Здесь пока пусто. Загрузите трек или измените поиск.</p>';
+  if (tab === "pl") {
+    btn(list, "Назад к плейлистам", () => { openPl = null; render(); animateList(); });
+    const head = line(list, openPl.name);
+    playlistIcon(head, openPl);
+    head.append(summary(openPl));
+    if (openPl.album && canAdd) btn(head, "Изменить альбом", () => editAlbum(openPl));
+  }
+  items.forEach(t => {
+    const row = document.createElement("div");
+    row.className = "track" + (current?.id === t.id ? " on-air" : "");
+    row.innerHTML = '<button class="main"><span></span><span class="info"><b></b><span></span></span></button>';
+    const main = row.firstChild;
+    artwork(main.firstChild, t);
+    row.querySelector("b").textContent = t.title;
+    artistLine(row.querySelector(".info span"), t);
+    main.onclick = () => tapTrack(t);
+    btn(row, "Нравится", () => like(t), (likes[t.id] ? "liked" : "") + (popId === t.id ? " pop" : ""), I.heart);
+    if (popId === t.id) setTimeout(() => popId = null, 450);
+    btn(row, "Еще", () => openMenu(t), "", "M12 5h.01M12 12h.01M12 19h.01");
+    list.append(row);
+  });
+}
+
+function openPlayer() {
+  const d = $("full");
+  if (!d.open) { d.classList.remove("closing"); d.showModal(); }
+}
+function closePlayer() {
+  const d = $("full");
+  if (!d.open || d.classList.contains("closing")) return;
+  d.classList.add("closing");
+  setTimeout(() => { d.close(); d.classList.remove("closing"); d.style.transform = ""; }, 240);
+}
+function restart() {
+  audio.currentTime = 0;
+  audio.play().catch(() => {});
+}
+let lastTap = { id: null, time: 0 }, openTimer;
+function tapTrack(t) {
+  const now = Date.now(), twice = lastTap.id === t.id && now - lastTap.time < 300;
+  lastTap = { id: t.id, time: twice ? 0 : now };
+  clearTimeout(openTimer);
+  if (current?.id !== t.id) { start(t); openPlayer(); }
+  else if (twice) { restart(); openPlayer(); }
+  else openTimer = setTimeout(openPlayer, 300);
+}
+
+const playedBefore = [];
+function previous() {
+  if (!current) return;
+  if (audio.currentTime > 3) { audio.currentTime = 0; audio.play().catch(() => {}); return; }
+  while (playedBefore.length) {
+    const id = playedBefore.pop(), t = tracks.find(x => x.id === id && !x.blocked);
+    if (t) return start(t, true, true);
+  }
+  step(-1);
+}
+function start(t, force, back) {
+  if (!force && current?.id === t.id) {
+    if (audio.error) audio.load();
+    if (audio.paused) audio.play().catch(() => {});
+    return;
+  }
+  if (!back && current && current.id !== t.id) playedBefore.push(current.id);
+  if (playedBefore.length > 50) playedBefore.shift();
+  current = t;
+  retries = resumeAt = 0;
+  clearTimeout(stallTimer);
+  recent = [t.id, ...recent.filter(id => id !== t.id)].slice(0, 12);
+  try { localStorage.setItem("recent", JSON.stringify(recent)); } catch (e) {}
+  audio.src = t.url;
+  audio.play().catch(() => {});
+  $("mini").hidden = false;
+  $("nowTitle").textContent = $("mTitle").textContent = t.title;
+  artistLine($("nowArtist"), t);
+  artistLine($("mArtist"), t);
+  artwork($("mCover"), t);
+  artwork($("fCover"), t);
+  $("lyrics").scrollTop = 0;
+  $("fromLabel").textContent = openPl ? (openPl.album ? "Из альбома" : "Из плейлиста") : "Сейчас играет";
+  $("fromName").textContent = openPl ? openPl.name : tab === "liked" ? "Любимые" : "Все треки";
+  let h = 0;
+  for (const c of t.title + t.artist) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  tint(`hsl(${h % 360} 55% 35%)`);
+  if (t.cover) {
+    const probe = new Image();
+    probe.crossOrigin = "anonymous";
+    probe.onload = () => {
+      if (current.id !== t.id) return;
+      try {
+        const c = document.createElement("canvas").getContext("2d");
+        c.drawImage(probe, 0, 0, 1, 1);
+        const [r, g, b] = c.getImageData(0, 0, 1, 1).data;
+        tint(`rgb(${r},${g},${b})`);
+      } catch (e) {}
+    };
+    probe.src = t.cover;
+  }
+  if ("mediaSession" in navigator)
+    navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, artwork: t.cover ? [{ src: t.cover }] : [] });
+  render();
+  [$("fCover"), document.querySelector(".meta"), $("openFull")].forEach(el => appear(el, 10));
+}
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+function appear(el, y = 12, delay = 0) {
+  if (calm.matches) return;
+  el.animate([{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: "none" }],
+    { duration: 320, delay, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+}
+const animateList = () => [...$("list").children].forEach((el, i) => appear(el, 14, Math.min(i, 10) * 35));
+let popId = null, loaded = false;
+const tint = color => $("full").style.setProperty("--tint", color);
+
+function step(dir) {
+  const q = visible();
+  if (!q.length) return;
+  let i = q.findIndex(t => t.id === current?.id);
+  if (shuffle && q.length > 1) {
+    let r; do r = Math.random() * q.length | 0; while (r === i);
+    i = r;
+  } else i = (i + dir + q.length) % q.length;
+  start(q[i], true);
+}
+
+const fmt = s => isFinite(s) ? Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0") : "0:00";
+$("play").onclick = () => !current ? step(1) : audio.paused ? audio.play() : audio.pause();
+$("next").onclick = () => step(1);
+$("prev").onclick = previous;
+$("shuffle").onclick = e => { shuffle = !shuffle; e.currentTarget.classList.toggle("active", shuffle); };
+$("repeat").onclick = e => { repeat = !repeat; e.currentTarget.classList.toggle("active", repeat); };
+const playIcon = () => $("play").innerHTML = $("mPlay").innerHTML = icon(audio.paused ? I.play : I.pause);
+function smooth() {
+  if (audio.paused) return;
+  if (audio.duration) {
+    if (!seeking) $("seek").value = audio.currentTime / audio.duration * 1000;
+    $("mLine").style.transform = `scaleX(${audio.currentTime / audio.duration})`;
+  }
+  requestAnimationFrame(smooth);
+}
+audio.onplay = audio.onpause = () => {
+  playIcon();
+  document.body.classList.toggle("playing", !audio.paused);
+  $("full").classList.toggle("paused", audio.paused);
+  if (!calm.matches) $("play").firstChild.animate([{ transform: "scale(.5)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], 220);
+  smooth();
+};
+playIcon();
+$("mPlay").onclick = () => $("play").click();
+$("openFull").onclick = openPlayer;
+$("collapse").onclick = closePlayer;
+$("full").addEventListener("cancel", e => { e.preventDefault(); closePlayer(); });
+$("words").onclick = e => {
+  const show = $("lyrics").hidden;
+  $("lyrics").hidden = !show;
+  $("fCover").hidden = show;
+  e.currentTarget.classList.toggle("active", show);
+  appear(show ? $("lyrics") : $("fCover"));
+};
+let drag = null;
+$("full").addEventListener("pointerdown", e => {
+  if (!e.isPrimary || e.target.closest("button,input,#lyrics")) return;
+  drag = { y: e.clientY, time: Date.now(), dy: 0 };
+});
+addEventListener("pointermove", e => {
+  if (!drag) return;
+  drag.dy = Math.max(0, e.clientY - drag.y);
+  $("full").style.transform = `translateY(${drag.dy}px)`;
+});
+const release = () => {
+  if (!drag) return;
+  const { dy, time } = drag, d = $("full");
+  drag = null;
+  if (dy > 140 || (dy > 40 && dy / (Date.now() - time) > 0.5)) return closePlayer();
+  d.style.transform = "";
+  if (dy && !calm.matches) d.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 220, easing: "ease-out" });
+};
+addEventListener("pointerup", release);
+addEventListener("pointercancel", release);
+let coverTap = 0;
+$("fCover").onclick = () => {
+  const now = Date.now();
+  if (now - coverTap < 300) { restart(); coverTap = 0; } else coverTap = now;
+};
+$("fLike").onclick = () => current && like(current);
+$("fMore").onclick = () => current && openMenu(current);
+$("share").onclick = () => {
+  if (!current) return;
+  const text = `${current.artist} — ${current.title}`;
+  if (navigator.share) navigator.share({ text }).catch(() => {});
+  else navigator.clipboard?.writeText(text).then(() => $("hint").textContent = "Скопировано", () => {});
+};
+$("queue").onclick = () => {
+  const box = $("menu");
+  box.innerHTML = "";
+  $("menuTitle").textContent = "Очередь";
+  visible().forEach(t => btn(box, `${t.title} — ${t.artist}`, () => { $("menuDlg").close(); start(t); }, current?.id === t.id ? "active" : ""));
+  $("menuDlg").showModal();
+};
+let sleep, sleepStep = 0;
+$("timer").onclick = e => {
+  const minutes = [0, 15, 30, 60][sleepStep = (sleepStep + 1) % 4];
+  clearTimeout(sleep);
+  if (minutes) sleep = setTimeout(() => { audio.pause(); sleepStep = 0; $("hint").textContent = ""; $("timer").classList.remove("active"); }, minutes * 60000);
+  e.currentTarget.classList.toggle("active", !!minutes);
+  $("hint").textContent = minutes ? `Сон через ${minutes} мин` : "";
+};
+audio.onended = () => repeat ? audio.play() : step(1);
+audio.ontimeupdate = () => {
+  if (seeking) return;
+  $("seek").value = audio.currentTime / audio.duration * 1000 || 0;
+  $("cur").textContent = fmt(audio.currentTime);
+  $("dur").textContent = "-" + fmt(audio.duration - audio.currentTime);
+};
+let seeking = false;
+$("seek").oninput = e => {
+  if (!audio.duration) return;
+  seeking = true;
+  const at = e.target.value / 1000 * audio.duration;
+  $("cur").textContent = fmt(at);
+  $("dur").textContent = "-" + fmt(audio.duration - at);
+};
+$("seek").onchange = e => {
+  if (audio.duration) audio.currentTime = e.target.value / 1000 * audio.duration;
+  seeking = false;
+};
+["pointercancel", "blur"].forEach(type => $("seek").addEventListener(type, () => seeking = false));
+audio.addEventListener("loadstart", () => seeking = false);
+if ("mediaSession" in navigator) {
+  navigator.mediaSession.setActionHandler("nexttrack", () => step(1));
+  navigator.mediaSession.setActionHandler("previoustrack", previous);
+}
+
+$("search").oninput = render;
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => go(b.dataset.tab));
+document.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => {
+  const n = b.dataset.nav;
+  if (n === "new" && !user) return $("authDlg").showModal();
+  go(n === "home" ? "all" : n === "search" ? "search" : "pl");
+  if (n === "search") $("search").focus();
+  if (n === "new") $("list").querySelector("input")?.focus();
+});
+document.querySelector('[data-nav="home"]').classList.add("on");
+const paintAccount = () => {
+  account();
+  if (!user) return;
+  const p = profiles[user.uid] || {};
+  $("authBtn").textContent = (p.name || user.email)[0].toUpperCase();
+  if (p.avatar) { const img = picture(p.avatar); img.onload = () => $("authBtn").replaceChildren(img); }
+};
+const account = () => $("authBtn").innerHTML = user ? "" : icon("M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-4 4-6 8-6s8 2 8 6");
+account();
+let waitTimer;
+const buffering = on => {
+  clearTimeout(waitTimer);
+  const set = () => [$("play"), $("mPlay")].forEach(el => el.classList.toggle("buffering", on));
+  on ? waitTimer = setTimeout(set, 250) : set();
+};
+["loadstart", "waiting"].forEach(e => audio.addEventListener(e, () => !audio.paused && buffering(true)));
+["playing", "canplay", "pause", "error", "timeupdate"].forEach(e => audio.addEventListener(e, () => buffering(false)));
+const ready = () => $("loader").classList.add("done");
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+
+if (firebaseConfig.apiKey.startsWith("ВАШ")) {
+  $("list").innerHTML = '<p class="empty">Вставьте данные Firebase и Cloudinary в начале скрипта.</p>';
+  $("authBtn").disabled = $("addBtn").disabled = true;
+} else {
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth(); db = firebase.database();
+
+  auth.onAuthStateChanged(u => {
+    likesRef?.off();
+    user = u; likes = {};
+    watchUser(u);
+    syncListened();
+    account();
+    paintAccount();
+    if (u) {
+      likesRef = db.ref("likes/" + u.uid);
+      likesRef.on("value", s => { likes = s.val() || {}; render(); });
+    }
+    render();
+  });
+  db.ref("playlists").on("value", s => {
+    playlists = Object.entries(s.val() || {}).map(([id, p]) => ({ id, ...p })).reverse();
+    if (openPl && !openPl.album) openPl = playlists.find(p => p.id === openPl.id && (!p.blocked || staff)) || null;
+    render(); renderMod();
+  });
+  db.ref("profiles").on("value", s => { profiles = s.val() || {}; homeKey = ""; paintAccount(); render(); renderMod(); if ($("userDlg").open) openProfile(viewing); });
+  db.ref("albums").on("value", s => {
+    albums = Object.entries(s.val() || {}).map(([id, a]) => ({ ...a, id, icon: a.cover, album: true })).reverse();
+    if (openPl?.album) openPl = albums.find(a => a.id === openPl.id) || null;
+    homeKey = ""; render();
+  });
+  $("newAlbum").onclick = () => editAlbum(null);
+  db.ref(".info/serverTimeOffset").on("value", s => skew = s.val() || 0);
+  setInterval(render, 60000);
+  db.ref("gifts").on("value", s => { gifts = s.val() || {}; render(); renderMod(); });
+  db.ref("nicks").on("value", s => { nicks = s.val() || {}; homeKey = ""; render(); });
+  db.ref("badges").on("value", s => { badges = s.val() || {}; render(); renderMod(); });
+  $("modBtn").onclick = () => { renderMod(); $("modDlg").showModal(); };
+  db.ref("tracks").on("value", s => {
+    tracks = Object.entries(s.val() || {}).map(([id, t]) => ({ id, ...t })).reverse();
+    render();
+    if (!loaded) { loaded = true; ready(); homeKey = ""; render(); animateList(); }
+  }, ready);
+
+  $("authBtn").onclick = () => {
+    if (!user) return $("authDlg").showModal();
+    $("menuTitle").textContent = profiles[user.uid]?.name || user.email;
+    if (gifts[user.uid]?.ny2027) $("menuTitle").insertAdjacentHTML("beforeend", NY_BADGE);
+    $("menu").innerHTML = "";
+    if (profilesOpen()) btn($("menu"), "Мой профиль", () => { $("menuDlg").close(); openProfile(user.uid); }, "");
+    btn($("menu"), "Редактировать профиль", () => { $("menuDlg").close(); editProfile(user.uid); }, "");
+    btn($("menu"), "Выйти из аккаунта", () => { $("menuDlg").close(); auth.signOut(); }, "");
+    $("menuDlg").showModal();
+  };
+  auth.languageCode = "ru";
+  let signUp = false;
+  const say = text => $("authMsg").textContent = text;
+  const mode = up => {
+    signUp = up; say("");
+    $("mIn").classList.toggle("on", !up); $("mUp").classList.toggle("on", up);
+    $("go").textContent = up ? "Создать аккаунт" : "Войти";
+    $("pass").autocomplete = up ? "new-password" : "current-password";
+  };
+  $("mIn").onclick = () => mode(false);
+  $("mUp").onclick = () => mode(true);
+  $("eye").onclick = () => $("pass").type = $("pass").type === "password" ? "text" : "password";
+  const errors = {
+    "auth/email-already-in-use": "Эта почта уже зарегистрирована.",
+    "auth/invalid-email": "Неверный формат почты.",
+    "auth/weak-password": "Пароль слишком простой.",
+    "auth/invalid-credential": "Неверная почта или пароль.",
+    "auth/invalid-login-credentials": "Неверная почта или пароль.",
+    "auth/operation-not-allowed": "В Firebase не включен вход по почте и паролю.",
+    "auth/too-many-requests": "Слишком много попыток. Попробуйте позже."
+  };
+  const fault = e => say(errors[e.code] || "Ошибка: " + e.code);
+  $("authForm").onsubmit = e => {
+    e.preventDefault();
+    say("Подождите...");
+    auth[signUp ? "createUserWithEmailAndPassword" : "signInWithEmailAndPassword"]($("email").value.trim(), $("pass").value)
+      .then(c => {
+        if (!c.user.emailVerified) c.user.sendEmailVerification().catch(() => {});
+        $("pass").value = ""; say("");
+        $("authDlg").close();
+      }).catch(fault);
+  };
+  $("reset").onclick = () => {
+    const mail = $("email").value.trim();
+    if (!mail) return say("Сначала введите почту.");
+    auth.sendPasswordResetEmail(mail).then(() => say("Письмо для сброса отправлено."), fault);
+  };
+
+  $("addBtn").onclick = () => { $("msg").textContent = ""; $("upDlg").showModal(); };
+  $("send").onclick = () => {
+    const url = $("link").value.trim(), art = $("coverUrl").value.trim(), title = $("title").value.trim();
+    const msg = text => $("msg").textContent = text;
+    if (!canAdd) return msg("Нет прав на добавление.");
+    if (!url.startsWith("https://") || !title) return msg("Нужны ссылка https:// на mp3 и название.");
+    if (art && !art.startsWith("https://")) return msg("Ссылка на обложку должна начинаться с https://");
+    const fail = text => { $("send").disabled = false; msg(text); };
+    $("send").disabled = true;
+    msg("Проверяю ссылку...");
+    const probe = new Audio();
+    probe.preload = "metadata";
+    probe.onerror = () => fail("По этой ссылке аудио не открывается.");
+    probe.onloadedmetadata = () => {
+      const track = { title, url, artist: $("artist").value.trim() || "Неизвестный", uid: user.uid };
+      if (art) track.cover = art;
+      if (isFinite(probe.duration)) track.duration = Math.round(probe.duration);
+      const words = $("lyricsNew").value.trim();
+      if (words) track.lyrics = words;
+      db.ref("tracks").push(track).then(() => {
+        $("send").disabled = false;
+        $("link").value = $("coverUrl").value = $("title").value = $("artist").value = msg("");
+        $("lyricsNew").value = "";
+        $("upDlg").close();
+      }, () => fail("База отклонила запись. Проверьте правила."));
+    };
+    probe.src = url;
+  };
+}
+
+// связь с Android-приложением
+function syncNative() {
+  if (!window.ChorusNative || !current) return;
+  ChorusNative.update(current.title, current.artist, current.cover || "", !audio.paused,
+    Math.round((audio.duration || 0) * 1000), Math.round(audio.currentTime * 1000));
+}
+["play", "pause", "loadedmetadata", "seeked"].forEach(type => audio.addEventListener(type, syncNative));
+window.chorusCmd = (name, ms) => {
+  if (name === "play") audio.play();
+  else if (name === "pause") audio.pause();
+  else if (name === "next") step(1);
+  else if (name === "prev") previous();
+  else if (name === "seek") audio.currentTime = ms / 1000;
+};
+
+// кнопки медиауведомления и экрана блокировки
+if ("mediaSession" in navigator) {
+  const handle = (name, fn) => { try { navigator.mediaSession.setActionHandler(name, fn); } catch (e) {} };
+  handle("play", () => audio.play());
+  handle("pause", () => audio.pause());
+  handle("seekto", d => audio.currentTime = d.seekTime);
+  const state = () => {
+    navigator.mediaSession.playbackState = audio.paused ? "paused" : "playing";
+    if (isFinite(audio.duration) && navigator.mediaSession.setPositionState)
+      try { navigator.mediaSession.setPositionState({ duration: audio.duration, position: audio.currentTime, playbackRate: audio.playbackRate }); } catch (e) {}
+  };
+  ["play", "pause", "loadedmetadata", "seeked"].forEach(type => audio.addEventListener(type, state));
+}
+let retries = 0, resumeAt = 0, stallTimer;
+let failed = 0;
+function toast(text) {
+  const el = document.createElement("div");
+  el.textContent = text;
+  el.style.cssText = "position:fixed;left:16px;right:16px;top:calc(16px + env(safe-area-inset-top));max-width:420px;margin:auto;z-index:60;padding:12px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--hot);text-align:center";
+  ($("full").open ? $("full") : document.body).append(el);
+  setTimeout(() => el.remove(), 3500);
+}
+function skipBroken() {
+  retries = 0;
+  const more = ++failed < 3 && visible().length > 1;
+  toast(`«${current.title}» сейчас недоступна` + (more ? ", включаю следующую" : ""));
+  if (more) step(1);
+}
+function retry() {
+  if (!current) return;
+  if (++retries > 2) return skipBroken();
+  resumeAt = audio.currentTime || resumeAt;
+  setTimeout(() => { audio.load(); audio.play().catch(() => {}); }, 1500 * retries);
+}
+audio.addEventListener("error", retry);
+audio.addEventListener("loadedmetadata", () => { if (resumeAt) { audio.currentTime = resumeAt; resumeAt = 0; } });
+audio.addEventListener("waiting", () => { clearTimeout(stallTimer); stallTimer = setTimeout(() => !audio.paused && retry(), 15000); });
+["playing", "pause"].forEach(type => audio.addEventListener(type, () => clearTimeout(stallTimer)));
+audio.addEventListener("playing", () => retries = failed = 0);
+
+// учет прослушиваний для итогов года
+let heard = { id: null, sec: 0, plays: 0 }, session = { id: null, sec: 0, counted: false }, lastPos = 0;
+function flushStats() {
+  if (!user || !db || !heard.id || (heard.sec < 1 && !heard.plays)) return;
+  const add = firebase.database.ServerValue.increment;
+  db.ref(`stats/${user.uid}/${new Date().getFullYear()}/${heard.id}`)
+    .update({ sec: add(Math.round(heard.sec)), plays: add(heard.plays) }).catch(() => {});
+  if (heard.plays) db.ref(`profiles/${user.uid}/listened`).set(add(heard.plays)).catch(() => {});
+  heard.sec = heard.plays = 0;
+}
+audio.addEventListener("loadstart", () => {
+  flushStats();
+  heard = { id: current?.id, sec: 0, plays: 0 };
+  session = { id: current?.id, sec: 0, counted: false };
+  lastPos = 0;
+});
+audio.addEventListener("timeupdate", () => {
+  const step = audio.currentTime - lastPos;
+  lastPos = audio.currentTime;
+  if (audio.paused || audio.seeking || step <= 0 || step > 2) return;
+  heard.sec += step; session.sec += step;
+  if (!session.counted && session.sec >= Math.min(30, (audio.duration || 60) / 2)) { session.counted = true; heard.plays++; }
+  if (heard.sec >= 60) flushStats();
+});
+audio.addEventListener("ended", () => { session = { id: current?.id, sec: 0, counted: false }; });
+audio.addEventListener("pause", flushStats);
+document.addEventListener("visibilitychange", () => document.hidden && flushStats());
+
+["copy", "cut", "contextmenu", "selectstart", "dragstart"].forEach(type =>
+  document.addEventListener(type, e => { if (!e.target.closest?.("input,textarea")) e.preventDefault(); }));
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && ["c", "x", "a", "s", "u", "p"].includes(e.key.toLowerCase()) && !e.target.closest("input,textarea")) e.preventDefault();
+});
+</script>
+<script id="newyear-js">
+(() => {
+  const now = new Date(), year = now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
+  const greet = document.createElement("div");
+  greet.className = "greet";
+  greet.tabIndex = 0;
+  greet.setAttribute("role", "button");
+  greet.innerHTML = `<div><b>С Новым годом</b><small>Нажмите: внутри подарок</small></div><span>${year}</span>`;
+  document.querySelector(".wrap header").after(greet);
+
+  const lights = Array.from({ length: 12 }, (_, i) => `<circle cx="${15 + i * 30}" cy="${i % 2 ? 8 : 13}" r="3" style="fill:${i % 2 ? "#8ec9e8" : "#e9c46a"}"/>`).join("");
+  document.body.insertAdjacentHTML("beforeend", `<svg id="garland" viewBox="0 0 360 22" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 4${" q15 8 30 4 t30 -4".repeat(6)}" style="fill:none;stroke:#3a4867;stroke-width:1"/>${lights}</svg>`);
+
+  for (let i = 0; i < 12; i++) {
+    const flake = document.createElement("span"), size = 2 + Math.random() * 3;
+    flake.className = "flake";
+    flake.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;animation-duration:${11 + Math.random() * 9}s;animation-delay:-${Math.random() * 20}s`;
+    document.body.append(flake);
+  }
+
+  // таймер и подарок
+  document.body.insertAdjacentHTML("beforeend", `<dialog id="giftDlg">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="20" width="34" height="22" rx="3" fill="#d94a5c"/><rect x="4" y="13" width="40" height="9" rx="3" fill="#ef6a78"/><path d="M21 13h6v29h-6z" fill="#e9c46a"/><path d="M24 13C16 13 12 5 17 4s7 9 7 9 2-10 7-9-1 9-7 9z" fill="#e9c46a"/></svg>
+    <b id="giftTitle"></b><div id="clock"></div><button class="btn" id="claim">Получить подарок</button>
+    <div class="row" style="justify-content:center"><button class="ghost" data-close>Закрыть</button></div></dialog>`);
+  const dlg = document.getElementById("giftDlg"), claim = document.getElementById("claim");
+  const target = new Date(2027, 0, 1).getTime();
+  let offset = 0, tick;
+  if (db) db.ref(".info/serverTimeOffset").on("value", s => offset = s.val() || 0);
+
+  function paint() {
+    const left = Math.max(0, target - Date.now() - offset), total = Math.ceil(left / 1000);
+    const mine = !!(user && gifts[user.uid]?.ny2027);
+    const parts = [[Math.floor(total / 86400), "дней"], [Math.floor(total / 3600) % 24, "часов"], [Math.floor(total / 60) % 60, "минут"], [total % 60, "секунд"]];
+    document.getElementById("giftTitle").textContent = mine ? "Значок «Новый год 2027» ваш навсегда" : left ? "До Нового года" : "С Новым 2027 годом!";
+    document.getElementById("clock").innerHTML = left ? parts.map(([n, label]) => `<span><b>${String(n).padStart(2, "0")}</b>${label}</span>`).join("") : "";
+    const over = Date.now() + offset >= 1799971200000;
+    claim.hidden = left > 0 || mine || over;
+    if (over && !mine) document.getElementById("giftTitle").textContent = "Значок можно было забрать до 15 января";
+  }
+  function openGift() {
+    paint();
+    clearInterval(tick);
+    tick = setInterval(() => dlg.open ? paint() : clearInterval(tick), 1000);
+    dlg.showModal();
+  }
+  greet.onclick = openGift;
+  greet.onkeydown = e => (e.key === "Enter" || e.key === " ") && openGift();
+  dlg.querySelector("[data-close]").onclick = () => dlg.close();
+  claim.onclick = () => {
+    if (!user) { dlg.close(); return document.getElementById("authDlg").showModal(); }
+    claim.disabled = true;
+    db.ref(`gifts/${user.uid}/ny2027`).set(true)
+      .then(paint, () => alert("Не удалось получить подарок. Проверьте время на устройстве и попробуйте еще раз."))
+      .finally(() => claim.disabled = false);
+  };
+
+  // сугроб внизу: растет сам, смахивается пальцем или мышью
+  const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
+  const HIGH = 96, STEP = 10, MAX = 66;
+  let width = 0, snow = [];
+  canvas.id = "drift";
+  document.body.append(canvas);
+
+  function draw() {
+    ctx.clearRect(0, 0, width, HIGH);
+    ctx.beginPath();
+    ctx.moveTo(0, HIGH);
+    ctx.lineTo(0, HIGH - snow[0]);
+    for (let i = 1; i < snow.length; i++)
+      ctx.quadraticCurveTo((i - 1) * STEP, HIGH - snow[i - 1], (i - 0.5) * STEP, HIGH - (snow[i - 1] + snow[i]) / 2);
+    ctx.lineTo(width, HIGH - snow[snow.length - 1]);
+    ctx.lineTo(width, HIGH);
+    const fill = ctx.createLinearGradient(0, HIGH - MAX, 0, HIGH);
+    fill.addColorStop(0, "#ffffff");
+    fill.addColorStop(1, "#b7c9e6");
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  function resize() {
+    width = canvas.width = innerWidth;
+    canvas.height = HIGH;
+    snow = Array.from({ length: Math.ceil(width / STEP) + 1 }, (_, i) => snow[i] ?? 0);
+    draw();
+  }
+  function fall() {
+    if (document.hidden) return;
+    for (let k = 0; k < snow.length / 4; k++) {
+      const i = Math.floor(Math.random() * snow.length);
+      snow[i] = Math.min(MAX, snow[i] + 2);
+    }
+    snow = snow.map((h, i) => ((snow[i - 1] ?? h) + h * 2 + (snow[i + 1] ?? h)) / 4);
+    draw();
+  }
+  function sweep(x, y) {
+    if (y < innerHeight - HIGH) return;
+    snow = snow.map((h, i) => Math.abs(i * STEP - x) < 34 ? h * 0.3 : h);
+    draw();
+  }
+  addEventListener("touchmove", e => sweep(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+  addEventListener("mousemove", e => e.buttons === 1 && sweep(e.clientX, e.clientY));
+  addEventListener("resize", resize);
+  resize();
+  setInterval(fall, 300);
+})();
+</script>
+</body>
+</html>
